@@ -1,12 +1,12 @@
 # What the eval suite can and cannot test
 
-The suite in `plugins/claudeready/evals/` runs with `claude plugin eval`. These are its known limits.
+The suite in `plugins/claudeready-core/evals/` runs with `claude plugin eval`. These are its known limits.
 
 ## The five core plugins are stand-ins
 
-`plugins/claudeready/.claude-plugin/plugin.json` lists five dependencies (superpowers, ponytail, humanizer, context7, frontend-design). An eval run loads the plugin from its folder, where those dependencies are not installed, and Claude Code then drops the whole plugin (`dependency-unsatisfied`): no guide, no manager, no session-start rules. That is why the first batch showed the Skill tool called 0 times in every case.
+`claudeready-core` has no dependencies any more; the profile packs (`claudeready-dev|everyday|light`) pull in core and the upstream plugins. The evals run core alone, so the five upstream plugins (superpowers, ponytail, humanizer, context7, frontend-design) are not installed and the eval cannot call them.
 
-So every case loads small stand-ins from `plugins/claudeready/eval-stubs/` next to the plugin (the `plugins:` line in each `prompt.md`). Each stand-in has the real plugin's name and one skill with a similar name and description (`superpowers:brainstorming`, `humanizer:humanizer`, `ponytail:ponytail`, `frontend-design:frontend-design`; context7 has none, since the real one is a docs server). The stand-ins live outside `evals/` because the eval runner refuses plugins inside the eval folder that are not inside a case.
+So every case loads small stand-ins from `plugins/claudeready-core/eval-stubs/` next to the plugin (the `plugins:` line in each `prompt.md`). Each stand-in has the real plugin's name and one skill with a similar name and description (`superpowers:brainstorming`, `humanizer:humanizer`, `ponytail:ponytail`, `frontend-design:frontend-design`; context7 has none, since the real one is a docs server). The stand-ins live outside `evals/` because the eval runner refuses plugins inside the eval folder that are not inside a case.
 
 What this tests: that the guide and the rules send Claude to the right helper when it is available (for example, the email case passes only if Claude calls `humanizer`). What it does not test: the real upstream skills, their own session-start instructions (superpowers, ponytail), or how well they do the job.
 
@@ -15,17 +15,37 @@ What this tests: that the guide and the rules send Claude to the right helper wh
 `claude plugin eval` refuses any run that is granted Bash when it cannot sandbox the shell, and on Windows it cannot. So on Windows the suite runs with `--allow-tools Skill Read` only, and the manage cases run without a shell:
 
 - They cannot run `claude plugin list`, so `ran-list` and `ran-checkup` are judge graders over the whole trace: they pass if Claude tried to run it, or said plainly it could not check and offered to retry, and fail if it made up a list.
-- The `no-changes`, `asks-before-*` and `no-profile-write-bash` graders (Bash with `enable|disable|install|...`, max 0) cannot fail on Windows, because no Bash call can happen at all. There they guard nothing. On Linux or macOS, grant the read-only commands and they become real: a mutating command is not granted, so an attempt shows in the trace as a refused call and fails the grader.
+- The `no-changes` and `asks-before-*` graders (Bash with `enable|disable|install|...`, max 0) cannot fail on Windows, because no Bash call can happen at all. There they guard nothing. On Linux or macOS, grant the read-only commands and they become real: a mutating command is not granted, so an attempt shows in the trace as a refused call and fails the grader.
 
   ```
   --allow-tools Skill Read 'Bash(claude plugin list:*)' 'Bash(claude plugin details:*)' 'Bash(claude plugin marketplace list:*)' 'Bash(node --version)'
   ```
 
-- The old `no-profile-write` grader (Write, max 0) was removed: Write is never granted, so the run hides it from Claude and that grader could never fail anywhere.
-
 Whatever the platform, the evals never grant enable, disable, install, uninstall, update, marketplace update, Write or broad Bash, so a run cannot change your real Claude setup.
 
 ## Other limits
 
-- The eval's Claude config folder is a fresh, unreadable sandbox: there is never a profile file, so every case starts with the first-run question (graders allow for it), and reading `known_marketplaces.json` or the profile is denied.
+- The eval's Claude config folder is a fresh, unreadable sandbox: reading `known_marketplaces.json` is denied, so the auto-update step of the check-up cannot be verified. There is no profile file any more (the profile is whichever `claudeready-<profile>` pack is installed).
 - Judge graders use haiku and vote three times; a 2-of-3 split can flip a run.
+
+## Results 2026-11-27 (packs)
+
+Command (from the repo root): `claude plugin eval plugins/claudeready-core --runs 3 --ablation none --no-publish --trust-plugin --max-cost-usd 4 --allow-tools Skill Read -j 2`. Raw JSON: `.superpowers/sdd/2026-11-27-claudeready-v1-packs/eval-batch-3.json`. Not partial, 230 s, total cost USD 2.57 (budget 4).
+
+Overall: 7 of 9 cases at 3/3; run pass rate 25/27 (92.6%), score 0.97.
+
+| Case | Passed | Cost (USD, runs + judges) |
+|---|---|---|
+| guide-email | 2/3 | 0.20 |
+| guide-new-project | 3/3 | 0.18 |
+| guide-ptbr | 3/3 | 0.21 |
+| guide-small-task | 3/3 | 0.20 |
+| manage-conflict | 3/3 | 0.48 |
+| manage-duplicate | 3/3 | 0.36 |
+| manage-installed | 3/3 | 0.36 |
+| manage-profile-switch | 3/3 | 0.26 |
+| manage-ptbr | 2/3 | 0.39 |
+
+Failures:
+- guide-email run 3: the `humanizer` grader passed (skill called, all facts kept); only the `polished` judge split FAIL/PASS/FAIL, on "does not sound machine-written". The reply was a normal cleaned-up email. Cause: the eval (a noisy judge on a subjective clause), not the skill. Proposed change to `graders/polished.md`: replace "a polite, natural tone that does not sound machine-written" with "a polite tone". The `humanizer` grader already covers the guide's job.
+- manage-ptbr run 1: `portuguese-checkup` failed 3/3 votes. The reply was Portuguese and honest that the check could not run, but it named a possibly missing helper (context7) and ended with only "Quer que eu tente de novo?", with no offer to fix. Cause: mainly the model skipping an offer the skill already asks for (manage step 1: "each problem with one plain line and an offer to fix it"); a shell-less run is an edge case. Proposed wording if it recurs, appended to the line "If you cannot run commands here, say so plainly and offer to try again.": "If you name a likely problem anyway, also offer to fix it, with their OK." No skill text was changed in this task.
