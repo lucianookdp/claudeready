@@ -10,7 +10,7 @@ Local path marketplace: `claude plugin marketplace add C:/dev/claudeready`, then
 - Step 4 (`claude -p` real session): NOT RUN. Isolated dir has no login; account usage limit was reached earlier.
 - `known_marketplaces.json`: source type `directory`, no autoUpdate field. Auto-update (#61854) and stale hook installPath (#52218) cannot be exercised with a directory marketplace. claudeready loads in place from `C:\dev\claudeready\plugins\claudeready` (readFromFolder), not from the cache copy. Retest with a real GitHub marketplace at publish time.
 
-## DEPENDENCY VERDICT (design-breaking)
+## DEPENDENCY VERDICT (design-breaking) - SUPERSEDED by the pack design (see "Profile packs" below: core has no dependencies, packs hold them, switching = install new pack, uninstall old, prune)
 1. `claude plugin disable ponytail|context7|superpowers@claudeready` is REFUSED: "X is still required by claudeready. Disable that plugin first, or disable everything together". Nothing changes; claudeready stays enabled.
 2. Forcing it by editing `enabledPlugins` to false in settings.json (what a profile switcher would have to do): ponytail+context7 false, then also superpowers false, give for claudeready@claudeready:
    `Status: failed to load` / `Error: Dependency "ponytail@claudeready" is disabled — enable it or remove the dependency` (superpowers when ponytail is re-enabled). The disabled deps show `disabled`; the others stay enabled.
@@ -18,31 +18,246 @@ Local path marketplace: `claude plugin marketplace add C:/dev/claudeready`, then
 3. `claude plugin uninstall ponytail@claudeready`: succeeds with warning "required by claudeready". claudeready then `failed to load` ("Dependency ponytail@claudeready is not installed — run `claude plugin install ponytail@claudeready`..."). `claude plugin prune`: "Nothing to prune (4 auto-installed ... all still needed)", no repair. Re-running `claude plugin install claudeready@claudeready` says already installed, reinstalls "+ 1 dependency: ponytail" and everything is enabled again.
 Not tested: project/local scope settings, disabling claudeready first then deps.
 
-# Profile packs (2026-11-27, Claude Code 2.1.332, isolated CLAUDE_CONFIG_DIR in a mktemp dir, deleted afterwards)
+# Profile packs (2026-11-27, Claude Code 2.1.332)
 
-Local marketplace; every state-changing command ran with `CLAUDE_CONFIG_DIR` pointing at the temp dir. The real `~/.claude` was not touched. Built-in `cc-plugin-*@builtin` entries appear in every `list` and are ignored below.
+Isolated run: a fresh `CLAUDE_CONFIG_DIR` from `mktemp -d` was exported before the first command, so the real `~/.claude` was never touched; it was removed at the end (last lines of the log). Verbatim output of the script below, except that each `claude plugin list` is cut before its "Built-in plugins:" block (four identical `cc-plugin-*@builtin` entries, always the same). Nothing else is trimmed. Core and the packs show "Read from" the repo folder (directory marketplace).
 
-| # | Command | Output (trimmed) | Resulting plugins |
-|---|---|---|---|
-| 1 | `plugin marketplace add C:/dev/claudeready` | Successfully added marketplace: claudeready | none |
-| 2 | `plugin install claudeready-light@claudeready` | `+ 4 dependencies: claudeready-core, humanizer, frontend-design, context7` | core, light, humanizer, frontend-design, context7 (exactly as expected) |
-| 3 | `plugin install claudeready-dev@claudeready` | `+ 2 dependencies: superpowers, ponytail` | light + dev packs, core, all five upstream |
-| 4 | `plugin uninstall claudeready-light@claudeready` | Successfully uninstalled; no "no longer needed" notice | core, dev, all five upstream |
-| 5 | `plugin prune --dry-run` | Nothing to prune (6 auto-installed plugins at user scope, all still needed). | unchanged |
-| 6 | `plugin prune -y` | same "Nothing to prune" | core + 5 upstream + dev (expected set) |
-| 7 | `plugin install claudeready-everyday@claudeready` | Successfully installed (no new deps) | dev + everyday both present |
-| 8 | `plugin uninstall claudeready-dev@claudeready` | `2 auto-installed dependencies no longer needed: context7, ponytail. Run plugin prune to remove.` | |
-| 9 | `plugin prune --dry-run` | `context7@claudeready (0fbfda5a91f4-abb48b51)`, `ponytail@claudeready (5.3.3)` (dry run, nothing removed) | unchanged |
-| 10 | `plugin prune -y` | `Removed 2 auto-installed plugins: context7, ponytail` | core, everyday, superpowers, humanizer, frontend-design |
-| 11 | `plugin install claudeready-light@claudeready` (everyday still installed) | `+ 1 dependency: context7` | everyday + light both installed; core, superpowers, humanizer, frontend-design, context7 |
-| 12 | `plugin uninstall claudeready-everyday@claudeready` | `1 auto-installed dependency no longer needed: superpowers.` | |
-| 13 | `plugin prune -y` | `Removed 1 auto-installed plugin: superpowers` | core, light, humanizer, frontend-design, context7 |
+```
+CLAUDE_CONFIG_DIR=/tmp/tmp.AIltXhJUYa
 
-Versions: core/packs 0.1.0, superpowers 7.0.2, ponytail 5.3.3, humanizer 4.0.0, context7 0fbfda5a91f4-abb48b51, frontend-design 1.1.1. Packs and core "Read from" the repo folder (directory marketplace).
+$ claude plugin marketplace add C:/dev/claudeready
+Adding marketplace…✔ Successfully added marketplace: claudeready (declared in user settings)
+
+$ claude plugin install claudeready-light@claudeready
+Installing plugin "claudeready-light@claudeready"...✔ Successfully installed plugin: claudeready-light@claudeready (scope: user) (+ 4 dependencies: claudeready-core, humanizer, frontend-design, context7)
+
+$ claude plugin list
+Installed plugins:
+
+  ❯ claudeready-core@claudeready
+    Version: 0.1.0
+    Read from: C:\dev\claudeready\plugins\claudeready-core
+    Scope: user
+    Status: ✔ enabled
+
+  ❯ claudeready-light@claudeready
+    Version: 0.1.0
+    Read from: C:\dev\claudeready\plugins\claudeready-light
+    Scope: user
+    Status: ✔ enabled
+
+  ❯ context7@claudeready
+    Version: 0fbfda5a91f4-abb48b51
+    Scope: user
+    Status: ✔ enabled
+
+  ❯ frontend-design@claudeready
+    Version: 1.1.1
+    Scope: user
+    Status: ✔ enabled
+
+  ❯ humanizer@claudeready
+    Version: 4.0.0
+    Scope: user
+    Status: ✔ enabled
+
+
+### switch light -> dev
+
+$ claude plugin install claudeready-dev@claudeready
+Installing plugin "claudeready-dev@claudeready"...✔ Successfully installed plugin: claudeready-dev@claudeready (scope: user) (+ 2 dependencies: superpowers, ponytail)
+
+$ claude plugin uninstall claudeready-light@claudeready
+✔ Successfully uninstalled plugin: claudeready-light (scope: user)
+
+$ claude plugin prune --dry-run
+Nothing to prune (6 auto-installed plugins at user scope, all still needed).
+
+$ claude plugin prune -y
+Nothing to prune (6 auto-installed plugins at user scope, all still needed).
+
+$ claude plugin list
+Installed plugins:
+
+  ❯ claudeready-core@claudeready
+    Version: 0.1.0
+    Read from: C:\dev\claudeready\plugins\claudeready-core
+    Scope: user
+    Status: ✔ enabled
+
+  ❯ claudeready-dev@claudeready
+    Version: 0.1.0
+    Read from: C:\dev\claudeready\plugins\claudeready-dev
+    Scope: user
+    Status: ✔ enabled
+
+  ❯ context7@claudeready
+    Version: 0fbfda5a91f4-abb48b51
+    Scope: user
+    Status: ✔ enabled
+
+  ❯ frontend-design@claudeready
+    Version: 1.1.1
+    Scope: user
+    Status: ✔ enabled
+
+  ❯ humanizer@claudeready
+    Version: 4.0.0
+    Scope: user
+    Status: ✔ enabled
+
+  ❯ ponytail@claudeready
+    Version: 5.3.3
+    Scope: user
+    Status: ✔ enabled
+
+  ❯ superpowers@claudeready
+    Version: 7.0.2
+    Scope: user
+    Status: ✔ enabled
+
+
+### switch dev -> everyday
+
+$ claude plugin install claudeready-everyday@claudeready
+Installing plugin "claudeready-everyday@claudeready"...✔ Successfully installed plugin: claudeready-everyday@claudeready (scope: user)
+
+$ claude plugin uninstall claudeready-dev@claudeready
+✔ Successfully uninstalled plugin: claudeready-dev (scope: user)
+2 auto-installed dependencies no longer needed: context7, ponytail. Run `claude plugin prune` to remove.
+
+$ claude plugin prune --dry-run
+2 auto-installed plugins no longer needed at user scope:
+  context7@claudeready (0fbfda5a91f4-abb48b51)
+  ponytail@claudeready (5.3.3)
+(dry run — nothing removed)
+
+$ claude plugin prune -y
+Removed 2 auto-installed plugins: context7, ponytail
+
+$ claude plugin list
+Installed plugins:
+
+  ❯ claudeready-core@claudeready
+    Version: 0.1.0
+    Read from: C:\dev\claudeready\plugins\claudeready-core
+    Scope: user
+    Status: ✔ enabled
+
+  ❯ claudeready-everyday@claudeready
+    Version: 0.1.0
+    Read from: C:\dev\claudeready\plugins\claudeready-everyday
+    Scope: user
+    Status: ✔ enabled
+
+  ❯ frontend-design@claudeready
+    Version: 1.1.1
+    Scope: user
+    Status: ✔ enabled
+
+  ❯ humanizer@claudeready
+    Version: 4.0.0
+    Scope: user
+    Status: ✔ enabled
+
+  ❯ superpowers@claudeready
+    Version: 7.0.2
+    Scope: user
+    Status: ✔ enabled
+
+
+### two packs at once (everyday installed, install light)
+
+$ claude plugin install claudeready-light@claudeready
+Installing plugin "claudeready-light@claudeready"...✔ Successfully installed plugin: claudeready-light@claudeready (scope: user) (+ 1 dependency: context7)
+
+$ claude plugin list
+Installed plugins:
+
+  ❯ claudeready-core@claudeready
+    Version: 0.1.0
+    Read from: C:\dev\claudeready\plugins\claudeready-core
+    Scope: user
+    Status: ✔ enabled
+
+  ❯ claudeready-everyday@claudeready
+    Version: 0.1.0
+    Read from: C:\dev\claudeready\plugins\claudeready-everyday
+    Scope: user
+    Status: ✔ enabled
+
+  ❯ claudeready-light@claudeready
+    Version: 0.1.0
+    Read from: C:\dev\claudeready\plugins\claudeready-light
+    Scope: user
+    Status: ✔ enabled
+
+  ❯ context7@claudeready
+    Version: 0fbfda5a91f4-abb48b51
+    Scope: user
+    Status: ✔ enabled
+
+  ❯ frontend-design@claudeready
+    Version: 1.1.1
+    Scope: user
+    Status: ✔ enabled
+
+  ❯ humanizer@claudeready
+    Version: 4.0.0
+    Scope: user
+    Status: ✔ enabled
+
+  ❯ superpowers@claudeready
+    Version: 7.0.2
+    Scope: user
+    Status: ✔ enabled
+
+
+$ claude plugin uninstall claudeready-everyday@claudeready
+✔ Successfully uninstalled plugin: claudeready-everyday (scope: user)
+1 auto-installed dependency no longer needed: superpowers. Run `claude plugin prune` to remove.
+
+$ claude plugin prune -y
+Removed 1 auto-installed plugin: superpowers
+
+$ claude plugin list
+Installed plugins:
+
+  ❯ claudeready-core@claudeready
+    Version: 0.1.0
+    Read from: C:\dev\claudeready\plugins\claudeready-core
+    Scope: user
+    Status: ✔ enabled
+
+  ❯ claudeready-light@claudeready
+    Version: 0.1.0
+    Read from: C:\dev\claudeready\plugins\claudeready-light
+    Scope: user
+    Status: ✔ enabled
+
+  ❯ context7@claudeready
+    Version: 0fbfda5a91f4-abb48b51
+    Scope: user
+    Status: ✔ enabled
+
+  ❯ frontend-design@claudeready
+    Version: 1.1.1
+    Scope: user
+    Status: ✔ enabled
+
+  ❯ humanizer@claudeready
+    Version: 4.0.0
+    Scope: user
+    Status: ✔ enabled
+
+
+$ rm -rf "$CLAUDE_CONFIG_DIR"; test -d "$CLAUDE_CONFIG_DIR" || echo "deleted"
+deleted
+```
 
 ## Verdict
-- Switching works: install new, uninstall old, `prune -y` ends with exactly the target profile's set (light -> dev -> everyday -> light checked).
-- `claudeready-core` is never removed: it stays a dependency of whichever pack is installed. Uninstalling a pack never touched it.
-- No orphans after prune. Before prune, `uninstall` already prints which dependencies became unneeded (so the manage skill can quote it). Prune only removes auto-installed plugins that no installed pack needs: a shared plugin (humanizer, frontend-design) stays.
-- Two packs at once is allowed by the CLI with no warning; the union of dependencies is installed (step 7, 11). The manage skill must detect and report it. After uninstalling one and pruning, the set is clean (step 13).
-- Not tested: project/local scope, a real GitHub marketplace, whether a running session needs a restart to pick up changes.
+- Switching works: install new, uninstall old, `prune -y` ends with exactly the target profile's set (light -> dev -> everyday -> light).
+- `claudeready-core` is never removed: it stays a dependency of whichever pack is installed.
+- No orphans after prune. `uninstall` already prints which dependencies became unneeded. Shared plugins (humanizer, frontend-design) stay.
+- Two packs at once are allowed by the CLI with no warning (union of dependencies); the manage skill must detect and report it. After uninstalling one and pruning, the set is clean.
+- Not tested: project/local scope, a real GitHub marketplace, whether a running session needs a restart.

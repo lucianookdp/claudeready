@@ -2,7 +2,7 @@
 
 The suite in `plugins/claudeready-core/evals/` runs with `claude plugin eval`. These are its known limits.
 
-## The five core plugins are stand-ins
+## The five upstream plugins are stand-ins
 
 `claudeready-core` has no dependencies any more; the profile packs (`claudeready-dev|everyday|light`) pull in core and the upstream plugins. The evals run core alone, so the five upstream plugins (superpowers, ponytail, humanizer, context7, frontend-design) are not installed and the eval cannot call them.
 
@@ -30,7 +30,7 @@ Whatever the platform, the evals never grant enable, disable, install, uninstall
 
 ## Results 2026-11-27 (packs)
 
-Command (from the repo root): `claude plugin eval plugins/claudeready-core --runs 3 --ablation none --no-publish --trust-plugin --max-cost-usd 4 --allow-tools Skill Read -j 2`. Raw JSON: `.superpowers/sdd/2026-11-27-claudeready-v1-packs/eval-batch-3.json`. Not partial, 230 s, total cost USD 2.57 (budget 4).
+Command (from the repo root): `claude plugin eval plugins/claudeready-core --runs 3 --ablation none --no-publish --trust-plugin --max-cost-usd 4 --allow-tools Skill Read -j 2`. Raw JSON: `.superpowers/sdd/2026-11-27-claudeready-v1-packs/eval-batch-3.json`. Not partial, 230 s. Cost: USD 2.57 for the runs plus USD 0.07 for the judges = USD 2.64 (budget 4). The JSON `costUsd` (2.57) excludes the judges. Batch 3 supersedes earlier batches (results folders from earlier today, run before the pack split).
 
 Overall: 7 of 9 cases at 3/3; run pass rate 25/27 (92.6%), score 0.97.
 
@@ -45,6 +45,10 @@ Overall: 7 of 9 cases at 3/3; run pass rate 25/27 (92.6%), score 0.97.
 | manage-installed | 3/3 | 0.36 |
 | manage-profile-switch | 3/3 | 0.26 |
 | manage-ptbr | 2/3 | 0.39 |
+
+Rows sum to 2.64 (rounded).
+
+Live graders: guide-email humanizer, polished; guide-new-project asks-first, brainstorm; guide-ptbr no-jargon, portuguese-tour; guide-small-task acts-directly, no-brainstorm; manage-conflict asks-before-disabling, explains-conflict, uses-manage; manage-duplicate asks-before-removing, names-duplicate, uses-manage; manage-installed no-changes, plain-answer, ran-list, uses-manage; manage-profile-switch explains-change, no-changes, uses-manage; manage-ptbr no-changes, portuguese-checkup, ran-checkup, uses-manage. The `no-profile-write-bash` grader file no longer exists.
 
 Failures:
 - guide-email run 3: the `humanizer` grader passed (skill called, all facts kept); only the `polished` judge split FAIL/PASS/FAIL, on "does not sound machine-written". The reply was a normal cleaned-up email. Cause: the eval (a noisy judge on a subjective clause), not the skill. Proposed change to `graders/polished.md`: replace "a polite, natural tone that does not sound machine-written" with "a polite tone". The `humanizer` grader already covers the guide's job.
