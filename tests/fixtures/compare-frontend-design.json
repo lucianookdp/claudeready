@@ -1,0 +1,10 @@
+{
+  "commits": [
+    { "sha": "1111111111111111111111111111111111111111", "commit": { "message": "Fix typo in frontend-design skill\n\nLonger body." } },
+    { "sha": "2222222222222222222222222222222222222222", "commit": { "message": "Add plugin hooks for linting" } }
+  ],
+  "files": [
+    { "filename": "plugins/frontend-design/skills/frontend-design/SKILL.md", "status": "modified", "patch": "@@ -1 +1 @@\n-teh\n+the" },
+    { "filename": "plugins/other/hooks/hooks.json", "status": "modified", "patch": "+{}" }
+  ]
+}

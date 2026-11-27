@@ -1,0 +1,67 @@
+# Not activated in v1 (local-only project); written so it can be enabled at publish time.
+name: upstream
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check upstreams and apply safe bumps
+        id: check
+        run: |
+          set +e
+          node scripts/upstream.mjs --apply > updates.jsonl
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+          cat updates.jsonl
+
+      - name: Polish WHATS_NEW lines
+        if: env.ANTHROPIC_API_KEY != ''
+        run: |
+          npm install -g @anthropic-ai/claude-code
+          git diff --quiet -- plugins/claudeready || claude -p "Rewrite only the lines newly added to plugins/claudeready/WHATS_NEW.md and WHATS_NEW.pt-BR.md (see git diff) as one plain sentence each, in English and Brazilian Portuguese respectively. Edit those files in place; change nothing else." --allowedTools "Edit,Bash(git diff:*)"
+
+      - name: Commit safe bumps to the default branch
+        run: |
+          git config user.name "claudeready-bot"
+          git config user.email "claudeready-bot@users.noreply.github.com"
+          git diff --quiet || { git commit -am "chore: bump reviewed upstream pins" && git push; }
+
+      - name: Open one pull request per risky update
+        run: |
+          base=$(git rev-parse HEAD)
+          jq -c 'select(.to and (.risks | length > 0) and (.error | not))' updates.jsonl | while read -r line; do
+            name=$(jq -r .name <<<"$line"); to=$(jq -r .to <<<"$line")
+            branch="upstream/${name}-${to:0:7}"
+            git ls-remote --exit-code --heads origin "$branch" >/dev/null && continue
+            git checkout -b "$branch" "$base"
+            NAME="$name" SHA="$to" node -e '
+              import("./scripts/lib/marketplace.mjs").then(async (m) => {
+                const fs = await import("node:fs");
+                const f = ".claude-plugin/marketplace.json";
+                fs.writeFileSync(f, JSON.stringify(m.bumpEntry(JSON.parse(fs.readFileSync(f, "utf8")), process.env.NAME, process.env.SHA), null, 2) + "\n");
+              })'
+            git commit -am "chore: bump $name to ${to:0:7} (needs review)"
+            git push origin "$branch"
+            { echo "Risky upstream update for **$name** (${to:0:7}). Review before merging:"; jq -r '.risks[] | "- " + .' <<<"$line"; } > body.md
+            gh pr create --title "Review upstream $name ${to:0:7}" --body-file body.md --label risk --base "$(git rev-parse --abbrev-ref origin/HEAD | cut -d/ -f2)" --head "$branch"
+            git checkout "$base"
+          done
+
+      - name: Fail if any upstream could not be checked
+        if: steps.check.outputs.code != '0'
+        run: exit 1
