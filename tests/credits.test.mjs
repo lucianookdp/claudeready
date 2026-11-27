@@ -33,9 +33,16 @@ test("context7 row: Apache-2.0, subdir link at the pinned sha, short sha", () =>
   assert.ok(row.includes("`" + e.source.sha.slice(0, 7) + "`"));
 });
 
-test("url entries link to the repo page", () => {
+test("whole-repo entries link to the pinned commit too", () => {
+  const e = mk.plugins.find((p) => p.name === "superpowers");
   const row = creditsTable(mk).split("\n").find((l) => l.includes("superpowers"));
-  assert.match(row, /\(https:\/\/github\.com\/obra\/superpowers\)/);
+  assert.ok(row.includes(`(https://github.com/obra/superpowers/tree/${e.source.sha})`), row);
+});
+
+test("the link label follows the language", () => {
+  assert.match(creditsTable(mk, "en"), /\[source\]\(/);
+  assert.match(creditsTable(mk, "pt-BR"), /\[fonte\]\(/);
+  assert.doesNotMatch(creditsTable(mk, "pt-BR"), /\[source\]/);
 });
 
 test("--check: fails after a sha change, passes after regenerating", () => {

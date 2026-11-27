@@ -15,16 +15,17 @@ const headers = {
   en: ["Plugin", "Author", "License", "Link", "Pinned"],
   "pt-BR": ["Plugin", "Autor", "Licença", "Link", "Versão fixada"],
 };
+const linkLabel = { en: "source", "pt-BR": "fonte" };
 
 const link = ({ source }) => {
   const repo = source.url.replace(/\.git$/, "");
-  return source.path ? `${repo}/tree/${source.sha}/${source.path}` : repo;
+  return `${repo}/tree/${source.sha}${source.path ? "/" + source.path : ""}`;
 };
 
 export function creditsTable(marketplace, lang = "en") {
   const rows = marketplace.plugins
     .filter((p) => typeof p.source !== "string")
-    .map((p) => `| ${p.name} | ${p.author.name} | ${p.license} | [source](${link(p)}) | \`${p.source.sha.slice(0, 7)}\` |`);
+    .map((p) => `| ${p.name} | ${p.author.name} | ${p.license} | [${linkLabel[lang]}](${link(p)}) | \`${p.source.sha.slice(0, 7)}\` |`);
   const h = headers[lang];
   return [`| ${h.join(" | ")} |`, `|${h.map(() => " --- |").join("")}`, ...rows].join("\n");
 }
