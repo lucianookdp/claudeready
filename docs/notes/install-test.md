@@ -262,3 +262,9 @@ deleted
 - No orphans after prune. `uninstall` already prints which dependencies became unneeded. Shared plugins (humanizer, frontend-design) stay.
 - Two packs at once are allowed by the CLI with no warning (union of dependencies); the manage skill must detect and report it. After uninstalling one and pruning, the set is clean.
 - Not tested: project/local scope, a real GitHub marketplace, whether a running session needs a restart.
+
+# Where the marketplace auto-update flag lives (2026-11-27, Claude Code 2.1.332)
+
+Isolated run (`export CLAUDE_CONFIG_DIR="$(mktemp -d)"`, deleted afterwards). `claude plugin marketplace add` (a directory source and a GitHub source, `obra/superpowers-marketplace`) writes the entry to BOTH `plugins/known_marketplaces.json` and `settings.json` → `extraKnownMarketplaces.<name>` ("declared in user settings"); neither gets an `autoUpdate` field, so community catalogs start with auto-update off.
+
+From the 2.1.332 code: the effective value is the `settings.json` declared `autoUpdate` if set, else the `known_marketplaces.json` one, else the default (on only for official Anthropic catalogs). The `/plugin` toggle writes both files, and a declared settings value is later synced into `known_marketplaces.json` (`syncDeclaredAutoUpdateToJson`; a `claude plugin marketplace list` run did not trigger it in the test). So the manage skill sets `"autoUpdate": true` on the `claudeready` entry in both files. Not verified: an actual auto-update pass (it runs at session start, which needs a login); retest with the published GitHub catalog.

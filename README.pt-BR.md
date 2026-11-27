@@ -46,7 +46,7 @@ Depois da publicação no GitHub (ainda não disponível), a forma será, com de
 claude plugin install claudeready-<perfil> --marketplace <owner>/claudeready
 ```
 
-Abra o Claude de novo. Pronto; não há nada para configurar.
+Abra o Claude de novo. Falta uma coisa: em catálogos da comunidade como este, a atualização automática vem desligada, então as versões novas revisadas só chegam até você depois de ligá-la. Pergunte ao Claude "tem algo errado?": o check-up percebe e oferece ligar para você.
 
 ## Perfis
 

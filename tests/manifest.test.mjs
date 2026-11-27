@@ -44,6 +44,11 @@ test("marketplace lists exactly our core and three packs", () => {
   );
 });
 
+// No version: Claude Code then keys our plugins by commit sha, so every change reaches installed users.
+test("our four plugins have no version", () => {
+  for (const name of ["claudeready-core", ...Object.keys(PACKS)]) assert.equal(readPlugin(name).version, undefined, name);
+});
+
 test("core has no dependencies", () => {
   const core = readPlugin("claudeready-core");
   assert.equal(core.name, "claudeready-core");
@@ -54,7 +59,6 @@ test("each pack depends on exactly its profile set", () => {
   for (const [name, deps] of Object.entries(PACKS)) {
     const p = readPlugin(name);
     assert.equal(p.name, name);
-    assert.equal(p.version, "0.1.0", name);
     assert.ok(p.description, name);
     assert.deepEqual([...p.dependencies].sort(), deps, name);
   }

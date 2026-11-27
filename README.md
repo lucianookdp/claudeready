@@ -46,7 +46,7 @@ After publication on GitHub (not available yet), the form will be, with dev, eve
 claude plugin install claudeready-<profile> --marketplace <owner>/claudeready
 ```
 
-Start Claude again. That's all; there is nothing to set up.
+Start Claude again. One thing is still off: auto-update is off by default for community catalogs like this one, so new reviewed versions do not reach you until it is on. Ask Claude "is something wrong?": the check-up sees it and offers to turn it on for you.
 
 ## Profiles
 

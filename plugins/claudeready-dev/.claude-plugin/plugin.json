@@ -1,6 +1,5 @@
 {
   "name": "claudeready-dev",
-  "version": "0.1.0",
   "description": "ClaudeReady for people who write code: planning, testing, lean code, plain writing, library docs and web design",
   "author": { "name": "ClaudeReady" },
   "license": "MIT",
