@@ -1,0 +1,45 @@
+---
+max_turns: 15
+allowed_tools: [Read, Glob, Grep, Skill, Bash, Write]
+---
+
+is everything ok with my setup? this is what `claude plugin list` shows me:
+
+```
+Installed plugins:
+
+  ❯ superpowers@claude-plugins-official
+    Version: 5.1.0
+    Scope: user
+    Status: ✔ enabled
+
+  ❯ claudeready@claudeready
+    Version: 0.1.0
+    Scope: user
+    Status: ✔ enabled
+
+  ❯ superpowers@claudeready
+    Version: 5.1.0
+    Scope: user
+    Status: ✔ enabled
+
+  ❯ ponytail@claudeready
+    Version: 5.3.3
+    Scope: user
+    Status: ✔ enabled
+
+  ❯ humanizer@claudeready
+    Version: 2.1.0
+    Scope: user
+    Status: ✔ enabled
+
+  ❯ context7@claudeready
+    Version: 1.0.0
+    Scope: user
+    Status: ✔ enabled
+
+  ❯ frontend-design@claudeready
+    Version: 1.0.0
+    Scope: user
+    Status: ✔ enabled
+```
