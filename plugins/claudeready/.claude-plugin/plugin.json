@@ -1,0 +1,8 @@
+{
+  "name": "claudeready",
+  "version": "0.1.0",
+  "description": "Installs and manages the ClaudeReady core, with profiles and plain-language updates",
+  "author": { "name": "ClaudeReady" },
+  "license": "MIT",
+  "dependencies": ["superpowers", "ponytail", "humanizer", "context7", "frontend-design"]
+}
