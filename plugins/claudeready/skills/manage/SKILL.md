@@ -1,6 +1,6 @@
 ---
 name: manage
-description: Manage the ClaudeReady pack for the user. Use for "what do I have installed?", "is something wrong?", "update now", "turn X off", "switch profile", "what changed?", or to apply a profile.
+description: Manage the ClaudeReady pack, in any language. Use for "what do I have installed?", "is everything ok / is something wrong?" ("tem algo errado?"), "will my other plugins or skills work with it?", conflicts, duplicates, cost, "update now", "turn X off", profiles, "what changed?".
 ---
 
 # ClaudeReady manager
@@ -48,7 +48,7 @@ Run `claude plugin list --json`. Answer in plain words: each helper, what it doe
 
 Run these, then report in a short list, each problem with one plain line and an offer to fix it:
 
-1. `claude plugin list --json`: any core plugin missing (offer to install), or on/off differing from the profile (offer to apply the profile). No profile file or a word other than dev/everyday/light: ask which profile they want.
+1. `claude plugin list --json`: compare only the `<name>@claudeready` ids against the profile (a same-named copy from another source, e.g. `superpowers@claude-plugins-official`, is a duplicate, not the core copy). Any core id missing: offer to install. On/off differing from the profile: offer to apply the profile. No profile file or a word other than dev/everyday/light: ask which profile they want.
 2. Profile `dev` only: `node --version`. If it fails, ponytail cannot run: offer to help install Node (nodejs.org, LTS) or switch to the everyday profile.
 3. Auto-update: read `plugins/known_marketplaces.json` in the Claude config folder. If the `claudeready` entry does not have `"autoUpdate": true`, offer to turn it on; with their OK add `"autoUpdate": true` to that entry and change nothing else.
 4. Cost: `claude plugin details <id>` for each enabled core plugin; give the "Always-on" numbers and the total, plainly ("about N words of instructions added to every conversation").
@@ -73,6 +73,8 @@ If everything is fine, say so in one line.
 - **"What changed?":** read `${CLAUDE_PLUGIN_ROOT}/WHATS_NEW.pt-BR.md` if they write Portuguese, otherwise `${CLAUDE_PLUGIN_ROOT}/WHATS_NEW.md`. Summarize the latest entries in one or two plain lines each.
 
 ## Apply a profile
+
+If they only ask what a profile would change, say in plain words which helpers would turn off and which stay on, then offer to switch.
 
 When they pick one (also when the first-run question sends you here):
 
