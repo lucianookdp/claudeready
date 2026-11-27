@@ -31,6 +31,7 @@ test("first run when profile missing", () => assert.ok(run(undefined).includes(M
 test("first run when profile empty", () => assert.ok(run("").includes(MARKER)));
 test('first run when profile is "banana"', () => assert.ok(run("banana\n").includes(MARKER)));
 test('no first run when profile is "light"', () => assert.ok(!run("light\n").includes(MARKER)));
+test("no first run when profile has Windows line ending", () => assert.ok(!run("light\r\n").includes(MARKER)));
 test("hook is wired for startup, clear and compact", () => {
   const h = JSON.parse(readFileSync(join(root, "hooks", "hooks.json"), "utf8")).hooks.SessionStart[0];
   assert.equal(h.matcher, "startup|clear|compact");
