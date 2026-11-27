@@ -79,15 +79,15 @@ Ficaram de fora: caveman (briga com ponytail, confunde leigos), gstack (concorre
 
 Mecanismo: cada entrada do `marketplace.json` fixa o `sha` do commit do autor (formatos `url` e `git-subdir`, os mesmos que o catálogo oficial da Anthropic usa). A pessoa só recebe uma versão nova quando o ClaudeReady troca esse `sha`.
 
-Um workflow do GitHub Actions roda uma vez por dia:
-1. Para cada skill, compara o `sha` fixado com o commit mais novo do autor.
-2. Se mudou, gera o diff e marca riscos automaticamente: hook novo ou alterado, script novo, chamada de rede nova (`http`, `fetch`, `curl`), servidor MCP novo, permissões novas, mudança de licença.
-3. Abre um pull request que troca o `sha`, com um resumo em linguagem humana ("o superpowers agora faz X") e a lista de riscos encontrados.
-4. Sem risco marcado, o pull request entra sozinho; com risco, o mantenedor revisa e aprova. Ao entrar, a linha de novidade entra em `WHATS_NEW.md`, que o guia mostra quando a pessoa pergunta "o que mudou?".
+Um workflow do GitHub Actions (`.github/workflows/upstream.yml`; só manual até um teste no GitHub, depois diário):
+1. Para cada plugin de terceiros, compara o `sha` fixado com o commit mais novo do autor. Histórico reescrito (`diverged`/`behind`) ou comparação truncada (mais de 250 commits ou 300 arquivos) vira erro, nunca um palpite.
+2. Se mudou, aplica uma lista do que é permitido: só entra sozinho o que é documento `.md`/`.txt` com diff (ou imagem), fora de `hooks/` e `bin/`, sem nova configuração `hooks`, `allowed-tools`, `mcpServers` ou `model`, sem linha `` !`cmd` ``, sem link nas instruções de skills, agentes ou comandos e sem chamada de rede ou de processo. Todo o resto é risco.
+3. Atualização segura: o workflow faz commit direto na branch principal (sem pull request) com o `sha` novo, os créditos e a linha de novidade em `WHATS_NEW.md`; depois o texto da novidade é polido por um modelo sem nenhuma ferramenta, e só os dois arquivos `WHATS_NEW` podem mudar.
+4. Atualização com risco: abre (ou atualiza) um pull request na branch fixa `upstream/<nome>`, com a lista de riscos, e o mantenedor revisa.
 
-Do lado da pessoa, a atualização automática do catálogo precisa estar ligada (`autoUpdate`); o check-up confere e explica como ligar.
+Do lado da pessoa, a atualização automática do catálogo precisa estar ligada (`autoUpdate`, desligada por padrão em catálogos da comunidade); o check-up confere e oferece ligar.
 
-Decisão do autor (Q2): pull requests sem nenhum risco marcado entram sozinhos; os que têm risco esperam o mantenedor.
+Decisão do autor (Q2): atualizações sem nenhum risco entram sozinhas (commit direto); as que têm risco esperam o mantenedor.
 
 ## 7. O plugin `claudeready`
 
@@ -142,23 +142,29 @@ Minhas escolhas: o conteúdo de cada perfil e os nomes (em inglês, mostrados em
 
 ```
 claudeready/
-  .claude-plugin/marketplace.json   # núcleo, com sha fixado de cada autor
-  plugins/claudeready/
-    .claude-plugin/plugin.json      # dependencies: as 5 skills do núcleo
+  .claude-plugin/marketplace.json   # 5 plugins de terceiros com sha fixado + os 4 nossos
+  plugins/claudeready-core/         # sem dependencies, sem version (versão = sha do commit)
     skills/claudeready/SKILL.md     # guia
-    skills/checkup/SKILL.md
+    skills/manage/SKILL.md          # gerenciador e check-up
     skills/credits/SKILL.md
-    hooks/hooks.json                # SessionStart -> cat rules.md
+    hooks/                          # SessionStart -> rules.md
     rules.md
-  .github/workflows/upstream.yml    # verificação diária (§6)
-  WHATS_NEW.md
+    known-conflicts.md
+    WHATS_NEW.md / WHATS_NEW.pt-BR.md
+  plugins/claudeready-dev/          # só .claude-plugin/plugin.json: dependencies do perfil dev
+  plugins/claudeready-everyday/     # idem, perfil everyday
+  plugins/claudeready-light/        # idem, perfil light
+  scripts/                          # upstream.mjs, guard-changes.mjs, polish-whats-new.mjs, credits.mjs, lib/
+  tests/                            # node --test
+  evals/cases/ e evals/stubs/       # suíte de evals, fora dos plugins publicados
+  .github/workflows/upstream.yml    # verificação (§6)
   README.md / README.pt-BR.md
   LICENSE                           # MIT, só para o código próprio
 ```
 
-Instalação para a pessoa:
+Instalação para a pessoa (um pacote por perfil):
 ```
-claude plugin install claudeready --marketplace <usuario>/claudeready
+claude plugin install claudeready-<perfil> --marketplace <usuario>/claudeready
 ```
 
 ## 9. Riscos
