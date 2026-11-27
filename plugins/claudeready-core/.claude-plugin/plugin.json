@@ -1,0 +1,7 @@
+{
+  "name": "claudeready-core",
+  "version": "0.1.0",
+  "description": "The ClaudeReady guide, manager, rules and credits, shared by every profile",
+  "author": { "name": "ClaudeReady" },
+  "license": "MIT"
+}

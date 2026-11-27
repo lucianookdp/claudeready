@@ -7,7 +7,7 @@ import { flagRisks } from "./lib/risks.mjs";
 import { whatsNewLine } from "./whats-new.mjs";
 
 const marketplaceFile = new URL("../.claude-plugin/marketplace.json", import.meta.url);
-const whatsNewFiles = { en: "plugins/claudeready/WHATS_NEW.md", "pt-BR": "plugins/claudeready/WHATS_NEW.pt-BR.md" };
+const whatsNewFiles = { en: "plugins/claudeready-core/WHATS_NEW.md", "pt-BR": "plugins/claudeready-core/WHATS_NEW.pt-BR.md" };
 
 const gh = (endpoint) =>
   JSON.parse(execFileSync("gh", ["api", endpoint], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }));

@@ -44,7 +44,7 @@ Cada plugin de terceiros fica fixado em um commit exato, então você só recebe
 
 ## Compatibilidade
 
-O check-up lista o que você instalou antes do ClaudeReady, aponta conflitos conhecidos (veja `plugins/claudeready/known-conflicts.md`) e outros plugins que injetam instruções no início da sessão, mostra o custo fixo total e oferece desligar o que conflita. Nada muda sem o seu OK.
+O check-up lista o que você instalou antes do ClaudeReady, aponta conflitos conhecidos (veja `plugins/claudeready-core/known-conflicts.md`) e outros plugins que injetam instruções no início da sessão, mostra o custo fixo total e oferece desligar o que conflita. Nada muda sem o seu OK.
 
 ## Créditos
 

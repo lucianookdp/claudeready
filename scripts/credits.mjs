@@ -8,7 +8,7 @@ const repoRoot = fileURLToPath(new URL("..", import.meta.url));
 export const targets = {
   "README.md": "en",
   "README.pt-BR.md": "pt-BR",
-  "plugins/claudeready/skills/credits/SKILL.md": "en",
+  "plugins/claudeready-core/skills/credits/SKILL.md": "en",
 };
 
 const headers = {

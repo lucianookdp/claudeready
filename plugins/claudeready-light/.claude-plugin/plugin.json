@@ -1,0 +1,8 @@
+{
+  "name": "claudeready-light",
+  "version": "0.1.0",
+  "description": "ClaudeReady quick and cheap, with fewer extras: plain writing, good-looking pages and library docs",
+  "author": { "name": "ClaudeReady" },
+  "license": "MIT",
+  "dependencies": ["claudeready-core", "humanizer", "frontend-design", "context7"]
+}

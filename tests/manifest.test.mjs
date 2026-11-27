@@ -4,6 +4,14 @@ import { readFileSync } from "node:fs";
 import { readMarketplace, upstreamEntries } from "../scripts/lib/marketplace.mjs";
 
 const OFFICIAL = "https://github.com/anthropics/claude-plugins-official.git";
+const readPlugin = (name) =>
+  JSON.parse(readFileSync(new URL(`../plugins/${name}/.claude-plugin/plugin.json`, import.meta.url), "utf8"));
+
+const PACKS = {
+  "claudeready-dev": ["claudeready-core", "context7", "frontend-design", "humanizer", "ponytail", "superpowers"],
+  "claudeready-everyday": ["claudeready-core", "frontend-design", "humanizer", "superpowers"],
+  "claudeready-light": ["claudeready-core", "context7", "frontend-design", "humanizer"],
+};
 
 test("every upstream entry is pinned", () => {
   const entries = upstreamEntries();
@@ -26,13 +34,28 @@ test("sources match the spec", () => {
   assert.deepEqual(strip(got["frontend-design"]), { source: "git-subdir", url: OFFICIAL, path: "plugins/frontend-design" });
 });
 
-test("marketplace lists our own plugin", () => {
+test("marketplace lists exactly our core and three packs", () => {
   const m = readMarketplace();
   assert.equal(m.name, "claudeready");
-  assert.ok(m.plugins.some((p) => p.name === "claudeready" && p.source === "./plugins/claudeready"));
+  const own = m.plugins.filter((p) => typeof p.source === "string");
+  assert.deepEqual(
+    own.map((p) => [p.name, p.source]).sort(),
+    ["claudeready-core", ...Object.keys(PACKS)].map((n) => [n, `./plugins/${n}`]).sort(),
+  );
 });
 
-test("plugin depends on exactly the core", () => {
-  const plugin = JSON.parse(readFileSync(new URL("../plugins/claudeready/.claude-plugin/plugin.json", import.meta.url), "utf8"));
-  assert.deepEqual([...plugin.dependencies].sort(), ["context7", "frontend-design", "humanizer", "ponytail", "superpowers"]);
+test("core has no dependencies", () => {
+  const core = readPlugin("claudeready-core");
+  assert.equal(core.name, "claudeready-core");
+  assert.equal(core.dependencies, undefined);
+});
+
+test("each pack depends on exactly its profile set", () => {
+  for (const [name, deps] of Object.entries(PACKS)) {
+    const p = readPlugin(name);
+    assert.equal(p.name, name);
+    assert.equal(p.version, "0.1.0", name);
+    assert.ok(p.description, name);
+    assert.deepEqual([...p.dependencies].sort(), deps, name);
+  }
 });

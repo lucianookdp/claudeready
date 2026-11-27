@@ -44,9 +44,24 @@
       "license": "Apache-2.0"
     },
     {
-      "name": "claudeready",
-      "description": "Installs and manages the ClaudeReady core, with profiles and plain-language updates",
-      "source": "./plugins/claudeready"
+      "name": "claudeready-core",
+      "description": "The ClaudeReady guide, manager, rules and credits, shared by every profile",
+      "source": "./plugins/claudeready-core"
+    },
+    {
+      "name": "claudeready-dev",
+      "description": "ClaudeReady for people who write code: planning, testing, lean code, plain writing, library docs and web design",
+      "source": "./plugins/claudeready-dev"
+    },
+    {
+      "name": "claudeready-everyday",
+      "description": "ClaudeReady for everyday work that is not coding: planning, plain writing and good-looking pages",
+      "source": "./plugins/claudeready-everyday"
+    },
+    {
+      "name": "claudeready-light",
+      "description": "ClaudeReady quick and cheap, with fewer extras: plain writing, good-looking pages and library docs",
+      "source": "./plugins/claudeready-light"
     }
   ]
 }

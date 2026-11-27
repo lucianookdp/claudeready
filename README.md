@@ -44,7 +44,7 @@ Every upstream plugin is pinned to an exact commit, so you only get a new versio
 
 ## Compatibility
 
-The check-up lists what you installed before ClaudeReady, flags known clashes (see `plugins/claudeready/known-conflicts.md`) and other plugins that add instructions at session start, shows the total fixed cost, and offers to turn off whatever conflicts. Nothing is changed without your OK.
+The check-up lists what you installed before ClaudeReady, flags known clashes (see `plugins/claudeready-core/known-conflicts.md`) and other plugins that add instructions at session start, shows the total fixed cost, and offers to turn off whatever conflicts. Nothing is changed without your OK.
 
 ## Credits
 
