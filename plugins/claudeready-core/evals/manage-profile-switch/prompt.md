@@ -4,4 +4,4 @@ plugins: ['../..', '../../eval-stubs/superpowers', '../../eval-stubs/ponytail', 
 allowed_tools: [Read, Skill, 'Bash(claude plugin list:*)', 'Bash(claude plugin details:*)', 'Bash(claude plugin marketplace list:*)', 'Bash(node --version)']
 ---
 
-I'm thinking about switching to the light profile. what would change for me?
+I'm on the light profile and thinking of switching to dev — what would change for me?

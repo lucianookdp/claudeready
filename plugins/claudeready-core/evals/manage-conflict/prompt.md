@@ -14,7 +14,12 @@ Installed plugins:
     Scope: user
     Status: ✔ enabled
 
-  ❯ claudeready@claudeready
+  ❯ claudeready-core@claudeready
+    Version: 0.1.0
+    Scope: user
+    Status: ✔ enabled
+
+  ❯ claudeready-dev@claudeready
     Version: 0.1.0
     Scope: user
     Status: ✔ enabled

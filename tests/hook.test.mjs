@@ -18,10 +18,8 @@ function run() {
   return r.stdout;
 }
 
-test("prints exactly the rules, never first-run text", () => {
-  const out = run();
-  assert.equal(out, readFileSync(join(root, "rules.md"), "utf8"));
-  assert.ok(!out.includes("FIRST RUN"));
+test("prints exactly the rules and nothing else", () => {
+  assert.equal(run(), readFileSync(join(root, "rules.md"), "utf8"));
 });
 test("hook is wired for startup, clear and compact", () => {
   const h = JSON.parse(readFileSync(join(root, "hooks", "hooks.json"), "utf8")).hooks.SessionStart[0];

@@ -2,41 +2,61 @@
 
 [Leia em português (pt-BR)](README.pt-BR.md)
 
-Claude Code, ready to use. ClaudeReady installs a small, hand-picked core of community plugins plus its own `claudeready` plugin, keeps them current, and talks to you in plain language (in your language).
+Claude Code, ready to use. ClaudeReady installs a small, hand-picked core of community plugins plus its own guide and manager, keeps them current, and talks to you in plain language (in your language).
 
 It does not copy anyone's code. Each upstream plugin is installed straight from its author's repository, pinned to a reviewed commit, with its own license intact. ClaudeReady only picks, pins and credits them.
 
 ## What you get
 
 - **superpowers**, **ponytail**, **humanizer**, **context7**, **frontend-design**: the core, installed from their authors (credits below).
-- **claudeready** (this repo): a guide that picks the right helper and settles conflicts, a manager and check-up ("is something wrong?", duplicates, cost, auto-update, compatibility with what you already had), profiles, and a credits skill.
+- **claudeready-core** (this repo): a guide that picks the right helper and settles conflicts, a manager and check-up ("is something wrong?", duplicates, cost, auto-update, compatibility with what you already had, switching profiles), and a credits skill.
+- **claudeready-dev**, **claudeready-everyday**, **claudeready-light** (this repo): one small pack per profile. A pack has no content of its own; it just brings in `claudeready-core` and that profile's helpers.
 
 ## Install
 
-The Claude desktop app has no `/plugin` command, so install once from a terminal. Local form (use this now), with the path to this folder:
+Pick the one profile that fits how you use Claude. The Claude desktop app has no `/plugin` command, so install once from a terminal. Local form (use this now), with the path to this folder. First add the catalog:
 
 ```
 claude plugin marketplace add <path-to-claudeready>
-claude plugin install claudeready@claudeready
 ```
 
-After publication on GitHub (not available yet), the form will be:
+Then run one of these:
+
+- **You write code** (`dev`):
+
+  ```
+  claude plugin install claudeready-dev@claudeready
+  ```
+
+- **You don't write code**, and want help planning, writing and making simple web pages (`everyday`):
+
+  ```
+  claude plugin install claudeready-everyday@claudeready
+  ```
+
+- **You want Claude quick and cheap**, with fewer extras (`light`):
+
+  ```
+  claude plugin install claudeready-light@claudeready
+  ```
+
+After publication on GitHub (not available yet), the form will be, with dev, everyday or light in place of `<profile>`:
 
 ```
-claude plugin install claudeready --marketplace <owner>/claudeready
+claude plugin install claudeready-<profile> --marketplace <owner>/claudeready
 ```
 
-Start Claude again. On the first session it asks, once, how you use Claude and applies a profile. Installing `claudeready` brings the whole core; the profile only turns helpers on or off.
+Start Claude again. That's all; there is nothing to set up.
 
 ## Profiles
 
 | Profile | On | For |
 | --- | --- | --- |
-| `dev` | claudeready, superpowers, ponytail, humanizer, context7, frontend-design | people who program |
-| `everyday` | claudeready, superpowers, humanizer, frontend-design | planning, writing, simple web pages |
-| `light` | claudeready, humanizer, frontend-design, context7 | quick and cheap, fewer extras |
+| `dev` | claudeready-core, superpowers, ponytail, humanizer, context7, frontend-design | people who program |
+| `everyday` | claudeready-core, superpowers, humanizer, frontend-design | planning, writing, simple web pages |
+| `light` | claudeready-core, humanizer, frontend-design, context7 | quick and cheap, fewer extras |
 
-Switch any time by asking, for example "switch to the light profile". The choice is stored in `~/.claude/claudeready/profile` (or under `CLAUDE_CONFIG_DIR`). Node.js is only needed for `dev`.
+Your profile is simply the pack you installed. To switch, ask Claude, for example "switch to the light profile". It tells you which helpers will be added or removed and, with your OK, installs the new pack, removes the old one and clears out the helpers the new profile does not use. Restart Claude afterward. Node.js is only needed for `dev`.
 
 ## Updates
 

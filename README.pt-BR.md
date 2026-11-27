@@ -2,41 +2,61 @@
 
 [Read in English](README.md)
 
-Claude Code pronto para usar. O ClaudeReady instala um núcleo pequeno de plugins da comunidade, escolhidos a dedo, mais o plugin próprio `claudeready`, mantém tudo atualizado e fala com você em linguagem simples (na sua língua).
+Claude Code pronto para usar. O ClaudeReady instala um núcleo pequeno de plugins da comunidade, escolhidos a dedo, mais um guia e um gerenciador próprios, mantém tudo atualizado e fala com você em linguagem simples (na sua língua).
 
 Ele não copia o código de ninguém. Cada plugin de terceiros é instalado direto do repositório do autor, fixado em um commit revisado, com a licença original intacta. O ClaudeReady só escolhe, fixa e dá o crédito.
 
 ## O que você recebe
 
 - **superpowers**, **ponytail**, **humanizer**, **context7**, **frontend-design**: o núcleo, instalado a partir dos autores (créditos abaixo).
-- **claudeready** (este repositório): um guia que escolhe o ajudante certo e resolve conflitos, um gerenciador com check-up ("tem algo errado?", duplicatas, custo, atualização automática, compatibilidade com o que você já tinha), perfis e uma skill de créditos.
+- **claudeready-core** (este repositório): um guia que escolhe o ajudante certo e resolve conflitos, um gerenciador com check-up ("tem algo errado?", duplicatas, custo, atualização automática, compatibilidade com o que você já tinha, troca de perfil) e uma skill de créditos.
+- **claudeready-dev**, **claudeready-everyday**, **claudeready-light** (este repositório): um pacote pequeno por perfil. O pacote não tem conteúdo próprio; ele só traz o `claudeready-core` e os ajudantes daquele perfil.
 
 ## Instalação
 
-O app desktop do Claude não tem o comando `/plugin`, então a instalação é feita uma vez, em um terminal. Forma local (use esta agora), com o caminho desta pasta:
+Escolha o perfil que combina com o jeito que você usa o Claude. O app desktop do Claude não tem o comando `/plugin`, então a instalação é feita uma vez, em um terminal. Forma local (use esta agora), com o caminho desta pasta. Primeiro adicione o catálogo:
 
 ```
 claude plugin marketplace add <caminho-do-claudeready>
-claude plugin install claudeready@claudeready
 ```
 
-Depois da publicação no GitHub (ainda não disponível), a forma será:
+Depois rode um destes:
+
+- **Você programa** (`dev`):
+
+  ```
+  claude plugin install claudeready-dev@claudeready
+  ```
+
+- **Você não programa** e quer ajuda para planejar, escrever e montar páginas simples (`everyday`):
+
+  ```
+  claude plugin install claudeready-everyday@claudeready
+  ```
+
+- **Você quer o Claude rápido e barato**, com menos extras (`light`):
+
+  ```
+  claude plugin install claudeready-light@claudeready
+  ```
+
+Depois da publicação no GitHub (ainda não disponível), a forma será, com dev, everyday ou light no lugar de `<perfil>`:
 
 ```
-claude plugin install claudeready --marketplace <owner>/claudeready
+claude plugin install claudeready-<perfil> --marketplace <owner>/claudeready
 ```
 
-Abra o Claude de novo. Na primeira sessão ele pergunta, uma vez, como você usa o Claude e aplica um perfil. Instalar o `claudeready` traz o núcleo inteiro; o perfil só liga ou desliga ajudantes.
+Abra o Claude de novo. Pronto; não há nada para configurar.
 
 ## Perfis
 
 | Perfil | Ligados | Para quem |
 | --- | --- | --- |
-| `dev` | claudeready, superpowers, ponytail, humanizer, context7, frontend-design | quem programa |
-| `everyday` | claudeready, superpowers, humanizer, frontend-design | planejar, escrever, páginas simples |
-| `light` | claudeready, humanizer, frontend-design, context7 | rápido e barato, menos extras |
+| `dev` | claudeready-core, superpowers, ponytail, humanizer, context7, frontend-design | quem programa |
+| `everyday` | claudeready-core, superpowers, humanizer, frontend-design | planejar, escrever, páginas simples |
+| `light` | claudeready-core, humanizer, frontend-design, context7 | rápido e barato, menos extras |
 
-Troque quando quiser, pedindo por exemplo "muda para o perfil light". A escolha fica em `~/.claude/claudeready/profile` (ou dentro de `CLAUDE_CONFIG_DIR`). O Node.js só é necessário no `dev`.
+O seu perfil é simplesmente o pacote que você instalou. Para trocar, peça ao Claude, por exemplo "muda para o perfil light". Ele diz quais ajudantes entram ou saem e, com o seu OK, instala o pacote novo, remove o antigo e tira os ajudantes que o novo perfil não usa. Depois, abra o Claude de novo. O Node.js só é necessário no `dev`.
 
 ## Atualizações
 
