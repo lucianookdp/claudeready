@@ -123,7 +123,12 @@ Tabela gerada a partir do `marketplace.json`: autor, licença, link, versão fix
 
 ### 7.4 Perfis
 
-A instalação traz sempre o núcleo inteiro; o perfil só liga e desliga skills (`claude plugin enable/disable`), feito pelo gerenciador de §7.2. Na primeira sessão depois de instalar, o guia pergunta uma vez, em palavras simples, como a pessoa usa o Claude e aplica o perfil. Ela troca quando quiser ("muda para o perfil econômico").
+**Revisado em 2026-11-27 após o teste de instalação (Task 6):** o Claude Code não deixa desligar uma dependência, e forçar isso faz o plugin que depende dela parar de carregar. Por isso os perfis não ligam/desligam skills: **cada perfil é um pacote instalável**.
+
+- `claudeready-core`: guia, gerenciador, créditos, regras de convivência, hook. Sem dependências.
+- `claudeready-dev`, `claudeready-everyday`, `claudeready-light`: pacotes vazios cujo único papel é declarar como dependências o `claudeready-core` e as skills do seu perfil.
+- A pessoa escolhe o perfil na instalação (o README mostra um comando por perfil, em palavras simples). Trocar de perfil ("muda para o leve") = o gerenciador, com o ok da pessoa, instala o pacote novo, desinstala o atual e roda `claude plugin prune` para remover as skills que sobraram; vale depois de reiniciar o Claude.
+- O perfil atual é o pacote `claudeready-*` instalado; não existe mais arquivo de perfil nem pergunta de primeira vez.
 
 | Perfil | Ligadas | Fixo/sessão aprox. | Para quem |
 |---|---|---|---|
