@@ -22,8 +22,11 @@ test("safe bump: apply output is committed first, then the guard allows only WHA
     copyFileSync(join(repo, f), join(root, f));
   }
   git(root, "init", "-q");
-  git(root, "-c", "user.name=t", "-c", "user.email=t@t", "-c", "core.autocrlf=false", "add", "-A");
-  git(root, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "base");
+  git(root, "config", "core.autocrlf", "false");
+  git(root, "config", "user.name", "t");
+  git(root, "config", "user.email", "t@t");
+  git(root, "add", "-A");
+  git(root, "commit", "-qm", "base");
 
   const sha = "d".repeat(40);
   const run = (o, r) =>
@@ -37,7 +40,7 @@ test("safe bump: apply output is committed first, then the guard allows only WHA
   assert.deepEqual(raw, [...files].sort(), "apply rewrites pins, credits and WHATS_NEW");
   assert.ok(unexpected(raw).length > 0, "so the raw apply output cannot pass the WHATS_NEW-only guard");
 
-  git(root, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qam", "bump");
+  git(root, "commit", "-qam", "bump");
   assert.deepEqual(unexpected(changedFiles(root)), []);
 
   appendFileSync(join(root, WN), "- superpowers: polished\n"); // the polish step

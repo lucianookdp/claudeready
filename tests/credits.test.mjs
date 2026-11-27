@@ -56,7 +56,7 @@ test("the real repo files are up to date", () => {
 
 test("upstream --apply regenerates credits from the bumped marketplace", async () => {
   const sha = "c".repeat(40);
-  const run = (o, r) => (r === "superpowers" ? { commits: [{ sha, commit: { message: "x" } }], files: [{ filename: "skills/a.md" }] } : { commits: [], files: [] });
+  const run = (o, r) => (r === "superpowers" ? { commits: [{ sha, commit: { message: "x" } }], files: [{ filename: "skills/a.md", status: "modified", patch: "+x" }] } : { commits: [], files: [] });
   let regenerated;
   const io = { out: () => {}, write: () => {}, append: () => {}, credits: (m) => (regenerated = m) };
   assert.equal(await main(["--apply"], run, io), 0);

@@ -60,7 +60,7 @@ O seu perfil é simplesmente o pacote que você instalou. Para trocar, peça ao 
 
 ## Atualizações
 
-Cada plugin de terceiros fica fixado em um commit exato, então você só recebe uma versão nova quando o ClaudeReady troca o pino. Uma checagem diária compara cada pino com o commit mais novo do autor e marca riscos: hooks, scripts, chamadas de rede, servidores MCP, permissões ou mudança de licença, novos ou alterados. Atualizações seguras entram sozinhas; as arriscadas esperam revisão humana. Pergunte "o que mudou?" para ler as novidades em linguagem simples (`WHATS_NEW`). Ligue a atualização automática do catálogo; o check-up confere.
+Cada plugin de terceiros fica fixado em um commit exato, então você só recebe uma versão nova quando o ClaudeReady atualiza a versão travada. Uma checagem no GitHub compara cada versão travada com o commit mais novo do autor. Uma atualização entra sozinha só quando todo arquivo alterado é um documento Markdown ou de texto (ou uma imagem) fora de `hooks/` e `bin/`, e a mudança não acrescenta configuração `hooks`, `allowed-tools`, `mcpServers` ou `model`, nem linha `` !`comando` ``, nem chamada de rede ou de processo (`curl`, `wget`, `fetch(`, `spawn(`, `exec(`, `child_process`), nem link dentro das instruções de skills, agentes ou comandos. Todo o resto (scripts, hooks, manifestos e arquivos de configuração como `plugin.json` ou `.mcp.json`, mudança de licença, histórico do autor reescrito) espera revisão humana. Pergunte "o que mudou?" para ler as novidades em linguagem simples (`WHATS_NEW`).
 
 ## Compatibilidade
 

@@ -60,7 +60,7 @@ Your profile is simply the pack you installed. To switch, ask Claude, for exampl
 
 ## Updates
 
-Every upstream plugin is pinned to an exact commit, so you only get a new version when ClaudeReady moves the pin. A daily check compares each pin with the author's latest commit and flags risks: new or changed hooks, scripts, network calls, MCP servers, permissions or license changes. Safe updates are applied automatically; risky ones wait for a human review. Ask "what changed?" to read the plain-language notes (`WHATS_NEW`). Turn on auto-update for the marketplace; the check-up verifies it.
+Every upstream plugin is pinned to an exact commit, so you only get a new version when ClaudeReady moves the pin. A check on GitHub compares each pin with the author's latest commit. An update is applied automatically only when every changed file is a Markdown or text document (or an image) outside `hooks/` and `bin/`, and the change adds no `hooks`, `allowed-tools`, `mcpServers` or `model` setting, no `` !`command` `` line, no network or process call (`curl`, `wget`, `fetch(`, `spawn(`, `exec(`, `child_process`) and no link inside skill, agent or command instructions. Anything else (scripts, hooks, manifests and config files such as `plugin.json` or `.mcp.json`, license changes, a rewritten upstream history) waits for a human review. Ask "what changed?" to read the plain-language notes (`WHATS_NEW`).
 
 ## Compatibility
 
