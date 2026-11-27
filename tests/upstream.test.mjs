@@ -57,3 +57,20 @@ test("apply skips risky", () => {
   assert.equal(pin(out, "superpowers"), sha("a"));
   assert.equal(pin(out, "ponytail"), pin(mk, "ponytail"));
 });
+
+test("a compare listing 300 or more files is an error (GitHub caps the list)", async () => {
+  const files = Array.from({ length: 300 }, (_, i) => ({ filename: `plugins/frontend-design/f${i}.md`, status: "modified", patch: "+x" }));
+  const run = () => ({ commits: fixture.commits, files });
+  const fd = (await checkAll(mk, run)).find((l) => l.name === "frontend-design");
+  assert.match(fd.error, /compare files truncated/);
+  assert.equal(fd.to, undefined);
+});
+
+test("a force-pushed upstream (diverged or behind) is an error", async () => {
+  for (const status of ["diverged", "behind"]) {
+    const run = () => ({ status, commits: fixture.commits, files: fixture.files });
+    const fd = (await checkAll(mk, run)).find((l) => l.name === "frontend-design");
+    assert.match(fd.error, new RegExp(status), status);
+    assert.equal(fd.to, undefined, status);
+  }
+});

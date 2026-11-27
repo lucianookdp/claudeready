@@ -1,8 +1,10 @@
-# Not activated in v1 (local-only project); written so it can be enabled at publish time.
+# Checks every upstream pin, commits safe bumps directly and opens one review PR per risky one.
+# Manual runs only for now: enable the schedule below only after a successful dry run on GitHub
+# (Actions > upstream > Run workflow).
 name: upstream
 on:
-  schedule:
-    - cron: "0 6 * * *"
+  # schedule:
+  #   - cron: "0 6 * * *"
   workflow_dispatch:
 
 permissions:
@@ -12,57 +14,82 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    env:
-      GH_TOKEN: ${{ github.token }}
-      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
 
       - name: Check upstreams and apply safe bumps
         id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set +e
-          node scripts/upstream.mjs --apply > updates.jsonl
+          node scripts/upstream.mjs --apply > "$RUNNER_TEMP/updates.jsonl"
           echo "code=$?" >> "$GITHUB_OUTPUT"
-          cat updates.jsonl
+          cat "$RUNNER_TEMP/updates.jsonl"
 
-      - name: Polish WHATS_NEW lines
-        if: env.ANTHROPIC_API_KEY != ''
+      # The deterministic --apply output (pins, credits, plain WHATS_NEW lines) is committed first,
+      # so the polish step after it can be held to the two WHATS_NEW files alone.
+      - name: Commit the safe bumps
+        id: commit
         run: |
-          npm install -g @anthropic-ai/claude-code
-          [ -z "$(git status --porcelain plugins)" ] || claude -p "Rewrite only the lines newly added to plugins/claudeready-core/WHATS_NEW.md and WHATS_NEW.pt-BR.md (see git diff) as one plain sentence each, in English and Brazilian Portuguese respectively. Edit those files in place; change nothing else." --allowedTools "Edit,Bash(git diff:*)"
-
-      - name: Commit safe bumps to the default branch
-        run: |
-          # Commit messages are untrusted upstream text that may have steered the polish step: only these paths may change.
-          git add -A plugins .claude-plugin
-          bad=$(git status --porcelain | grep -vE '^(\?\?|[AM ][AM ]) (plugins/claudeready-core/WHATS_NEW(\.pt-BR)?\.md|\.claude-plugin/marketplace\.json|updates\.jsonl)$' || true)
-          if [ -n "$bad" ]; then echo "Unexpected changes, aborting:"; echo "$bad"; exit 1; fi
           git config user.name "claudeready-bot"
           git config user.email "claudeready-bot@users.noreply.github.com"
-          git diff --cached --quiet || { git commit -m "chore: bump reviewed upstream pins" && git push; }
+          git add .claude-plugin/marketplace.json README.md README.pt-BR.md plugins/claudeready-core/skills/credits/SKILL.md plugins/claudeready-core/WHATS_NEW.md plugins/claudeready-core/WHATS_NEW.pt-BR.md
+          if git diff --cached --quiet; then echo "bumped=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          npm test
+          node scripts/credits.mjs --check
+          git commit -m "chore: bump reviewed upstream pins"
+          node scripts/guard-changes.mjs
+          echo "bumped=true" >> "$GITHUB_OUTPUT"
 
-      - name: Open one pull request per risky update
+      # Commit subjects are untrusted upstream text: the model gets no tools, only text in and out,
+      # node writes the two WHATS_NEW files, and the guard rejects any other change before the amend.
+      - name: Polish the new WHATS_NEW lines
+        if: steps.commit.outputs.bumped == 'true'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          [ -n "$ANTHROPIC_API_KEY" ] || { echo "No API key: keeping the plain lines."; exit 0; }
+          npm install -g @anthropic-ai/claude-code@2.1.332
+          node scripts/polish-whats-new.mjs
+          node scripts/guard-changes.mjs
+          git diff --quiet || git commit --amend --no-edit -a
+
+      - name: Push the safe bumps
+        if: steps.commit.outputs.bumped == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:${GITHUB_REF_NAME}"
+
+      # One stable branch per plugin (upstream/<name>), force-pushed, so a newer risky sha refreshes the same PR.
+      - name: Open or refresh one pull request per risky update
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           base=$(git rev-parse HEAD)
-          jq -c 'select(.to and (.risks | length > 0) and (.error | not))' updates.jsonl | while read -r line; do
+          gh label create risk --force --color B60205 --description "Upstream update that needs a human review"
+          jq -c 'select(.to and (.risks | length > 0) and (.error | not))' "$RUNNER_TEMP/updates.jsonl" | while read -r line; do
             name=$(jq -r .name <<<"$line"); to=$(jq -r .to <<<"$line")
-            branch="upstream/${name}-${to:0:7}"
-            git ls-remote --exit-code --heads origin "$branch" >/dev/null && continue
-            git checkout -b "$branch" "$base"
+            branch="upstream/${name}"
+            git checkout -q -B "$branch" "$base"
             NAME="$name" SHA="$to" node -e '
               import("./scripts/lib/marketplace.mjs").then(async (m) => {
                 const fs = await import("node:fs");
                 const f = ".claude-plugin/marketplace.json";
                 fs.writeFileSync(f, JSON.stringify(m.bumpEntry(JSON.parse(fs.readFileSync(f, "utf8")), process.env.NAME, process.env.SHA), null, 2) + "\n");
               })'
-            git commit -am "chore: bump $name to ${to:0:7} (needs review)"
-            git push origin "$branch"
-            { echo "Risky upstream update for **$name** (${to:0:7}). Review before merging:"; jq -r '.risks[] | "- " + .' <<<"$line"; } > body.md
-            gh pr create --title "Review upstream $name ${to:0:7}" --body-file body.md --label risk --base "${{ github.event.repository.default_branch }}" --head "$branch"
+            node scripts/credits.mjs
+            git commit -qam "chore: bump $name to ${to:0:7} (needs review)"
+            git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$branch"
+            { echo "Risky upstream update for **$name** (${to:0:7}). Review before merging:"; jq -r '.risks[] | "- " + .' <<<"$line"; } > "$RUNNER_TEMP/body.md"
+            title="Review upstream $name ${to:0:7}"
+            gh pr create --title "$title" --body-file "$RUNNER_TEMP/body.md" --label risk --head "$branch" \
+              || gh pr edit "$branch" --title "$title" --body-file "$RUNNER_TEMP/body.md" --add-label risk
             git checkout -q "$base"
           done
 

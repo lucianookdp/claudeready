@@ -1,13 +1,14 @@
 import { execFileSync } from "node:child_process";
 import { appendFileSync, existsSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { writeCredits } from "./credits.mjs";
 import { fileURLToPath } from "node:url";
-import { readMarketplace, upstreamEntries, bumpEntry, filesInPath } from "./lib/marketplace.mjs";
+import { readMarketplace, bumpEntry, filesInPath } from "./lib/marketplace.mjs";
 import { flagRisks } from "./lib/risks.mjs";
 import { whatsNewLine } from "./whats-new.mjs";
 
-const marketplaceFile = new URL("../.claude-plugin/marketplace.json", import.meta.url);
-const whatsNewFiles = { en: "plugins/claudeready-core/WHATS_NEW.md", "pt-BR": "plugins/claudeready-core/WHATS_NEW.pt-BR.md" };
+const repoRoot = fileURLToPath(new URL("..", import.meta.url));
+export const whatsNewFiles = { en: "plugins/claudeready-core/WHATS_NEW.md", "pt-BR": "plugins/claudeready-core/WHATS_NEW.pt-BR.md" };
 
 const gh = (endpoint) =>
   JSON.parse(execFileSync("gh", ["api", endpoint], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }));
@@ -30,8 +31,12 @@ export async function checkAll(marketplace, run) {
     try {
       const [, owner, repo] = url.match(/github\.com\/([^/]+)\/(.+?)(?:\.git)?$/);
       const cmp = await run(owner, repo, sha, path);
+      if (cmp.status === "diverged" || cmp.status === "behind")
+        throw new Error(`upstream history rewritten (compare status ${cmp.status}): pinned commit is not an ancestor of HEAD`);
       if (cmp.total_commits > cmp.commits.length)
         throw new Error(`compare truncated: ${cmp.commits.length} of ${cmp.total_commits} commits`);
+      // GitHub lists at most 300 changed files; a risk check on a partial list would be a guess.
+      if ((cmp.files?.length ?? 0) >= 300) throw new Error("compare files truncated");
       if (filesInPath(cmp.files ?? [], path).length) {
         line.to = cmp.commits.at(-1).sha;
         line.risks = flagRisks(cmp.files, path);
@@ -49,8 +54,10 @@ export async function checkAll(marketplace, run) {
 export const applyUpdates = (marketplace, lines) =>
   lines.filter((l) => l.to && !l.risks.length && !l.error).reduce((m, l) => bumpEntry(m, l.name, l.to), marketplace);
 
-export async function main(args, run = ghCompare, io = { out: (s) => console.log(s), write: writeFileSync, append: appendFileSync, credits: writeCredits }) {
-  const marketplace = readMarketplace();
+// root: the repo to read and write (a temp copy in tests).
+export async function main(args, run = ghCompare, io = { out: (s) => console.log(s), write: writeFileSync, append: appendFileSync, credits: writeCredits }, root = repoRoot) {
+  const marketplaceFile = join(root, ".claude-plugin/marketplace.json");
+  const marketplace = readMarketplace(marketplaceFile);
   const lines = await checkAll(marketplace, run);
   lines.forEach((l) => io.out(JSON.stringify(l)));
   if (args.includes("--apply") && !args.includes("--dry-run")) {
@@ -58,9 +65,9 @@ export async function main(args, run = ghCompare, io = { out: (s) => console.log
     if (safe.length) {
       const updated = applyUpdates(marketplace, lines);
       io.write(marketplaceFile, JSON.stringify(updated, null, 2) + "\n");
-      io.credits(updated);
+      io.credits(updated, root);
       for (const [lang, file] of Object.entries(whatsNewFiles)) {
-        const path = new URL(`../${file}`, import.meta.url);
+        const path = join(root, file);
         if (!existsSync(path)) io.write(path, "");
         io.append(path, safe.map((l) => `- ${whatsNewLine(l.name, l.commits, lang)}\n`).join(""));
       }
