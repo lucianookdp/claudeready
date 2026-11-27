@@ -33,13 +33,17 @@ jobs:
         if: env.ANTHROPIC_API_KEY != ''
         run: |
           npm install -g @anthropic-ai/claude-code
-          git diff --quiet -- plugins/claudeready || claude -p "Rewrite only the lines newly added to plugins/claudeready/WHATS_NEW.md and WHATS_NEW.pt-BR.md (see git diff) as one plain sentence each, in English and Brazilian Portuguese respectively. Edit those files in place; change nothing else." --allowedTools "Edit,Bash(git diff:*)"
+          [ -z "$(git status --porcelain plugins)" ] || claude -p "Rewrite only the lines newly added to plugins/claudeready/WHATS_NEW.md and WHATS_NEW.pt-BR.md (see git diff) as one plain sentence each, in English and Brazilian Portuguese respectively. Edit those files in place; change nothing else." --allowedTools "Edit,Bash(git diff:*)"
 
       - name: Commit safe bumps to the default branch
         run: |
+          # Commit messages are untrusted upstream text that may have steered the polish step: only these paths may change.
+          git add -A plugins .claude-plugin
+          bad=$(git status --porcelain | grep -vE '^(\?\?|[AM ][AM ]) (plugins/claudeready/WHATS_NEW(\.pt-BR)?\.md|\.claude-plugin/marketplace\.json|updates\.jsonl)$' || true)
+          if [ -n "$bad" ]; then echo "Unexpected changes, aborting:"; echo "$bad"; exit 1; fi
           git config user.name "claudeready-bot"
           git config user.email "claudeready-bot@users.noreply.github.com"
-          git diff --quiet || { git commit -am "chore: bump reviewed upstream pins" && git push; }
+          git diff --cached --quiet || { git commit -m "chore: bump reviewed upstream pins" && git push; }
 
       - name: Open one pull request per risky update
         run: |
@@ -58,8 +62,8 @@ jobs:
             git commit -am "chore: bump $name to ${to:0:7} (needs review)"
             git push origin "$branch"
             { echo "Risky upstream update for **$name** (${to:0:7}). Review before merging:"; jq -r '.risks[] | "- " + .' <<<"$line"; } > body.md
-            gh pr create --title "Review upstream $name ${to:0:7}" --body-file body.md --label risk --base "$(git rev-parse --abbrev-ref origin/HEAD | cut -d/ -f2)" --head "$branch"
-            git checkout "$base"
+            gh pr create --title "Review upstream $name ${to:0:7}" --body-file body.md --label risk --base "${{ github.event.repository.default_branch }}" --head "$branch"
+            git checkout -q "$base"
           done
 
       - name: Fail if any upstream could not be checked

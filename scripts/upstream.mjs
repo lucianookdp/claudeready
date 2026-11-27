@@ -8,16 +8,19 @@ import { whatsNewLine } from "./whats-new.mjs";
 const marketplaceFile = new URL("../.claude-plugin/marketplace.json", import.meta.url);
 const whatsNewFiles = { en: "plugins/claudeready/WHATS_NEW.md", "pt-BR": "plugins/claudeready/WHATS_NEW.pt-BR.md" };
 
-const ghCompare = (owner, repo, sha) =>
-  JSON.parse(
-    execFileSync("gh", ["api", `repos/${owner}/${repo}/compare/${sha}...HEAD`], {
-      encoding: "utf8",
-      maxBuffer: 64 * 1024 * 1024,
-    }),
-  );
+const gh = (endpoint) =>
+  JSON.parse(execFileSync("gh", ["api", endpoint], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }));
+
+function ghCompare(owner, repo, sha, path) {
+  const cmp = gh(`repos/${owner}/${repo}/compare/${sha}...HEAD?per_page=250`);
+  // Commits touching the path, newest first, so subjects exclude other plugins' commits.
+  if (path && cmp.commits.length)
+    cmp.pathCommits = gh(`repos/${owner}/${repo}/commits?sha=${cmp.commits.at(-1).sha}&path=${path}&per_page=100`).map((c) => c.sha);
+  return cmp;
+}
 
 // run(owner, repo, sha, path) -> compare payload; injectable for tests.
-// shortcut: compare API caps files at 300 and commits at 250, upgrade if an upstream outgrows that between runs.
+// Compare returns at most 250 commits per page; a longer gap is reported as an error rather than guessed.
 export async function checkAll(marketplace, run) {
   const lines = [];
   for (const e of marketplace.plugins.filter((p) => typeof p.source !== "string")) {
@@ -26,10 +29,13 @@ export async function checkAll(marketplace, run) {
     try {
       const [, owner, repo] = url.match(/github\.com\/([^/]+)\/(.+?)(?:\.git)?$/);
       const cmp = await run(owner, repo, sha, path);
+      if (cmp.total_commits > cmp.commits.length)
+        throw new Error(`compare truncated: ${cmp.commits.length} of ${cmp.total_commits} commits`);
       if (filesInPath(cmp.files ?? [], path).length) {
         line.to = cmp.commits.at(-1).sha;
         line.risks = flagRisks(cmp.files, path);
-        line.commits = cmp.commits.map((c) => c.commit.message.split("\n")[0]);
+        const mine = path ? cmp.commits.filter((c) => (cmp.pathCommits ?? []).includes(c.sha)) : cmp.commits;
+        line.commits = mine.map((c) => c.commit.message.split("\n")[0]);
       }
     } catch (err) {
       line.error = String(err.message ?? err);

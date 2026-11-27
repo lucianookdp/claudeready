@@ -18,10 +18,12 @@ test("no files under path -> no update", async () => {
 
 test("update under path reports newest sha, risks and subjects", async () => {
   const run = (o, r, sha, path) =>
-    path === "plugins/frontend-design" ? fixture : { commits: [], files: [] };
+    path === "plugins/frontend-design"
+      ? { ...fixture, pathCommits: [fixture.commits[0].sha] }
+      : { commits: [], files: [] };
   const fd = (await checkAll(mk, run)).find((l) => l.name === "frontend-design");
   assert.equal(fd.to, fixture.commits[1].sha);
-  assert.deepEqual(fd.commits, ["Fix typo in frontend-design skill", "Add plugin hooks for linting"]);
+  assert.deepEqual(fd.commits, ["Fix typo in frontend-design skill"]); // out-of-path commit excluded
   assert.deepEqual(fd.risks, []);
 });
 
@@ -35,6 +37,13 @@ test("one failure does not stop the rest; exit code 1", async () => {
   assert.match(lines.find((l) => l.name === "humanizer").error, /404/);
   assert.equal(lines.filter((l) => l.error).length, 1);
   assert.equal(await main(["--dry-run"], run, quiet), 1);
+});
+
+test("truncated compare is an error, not a wrong bump", async () => {
+  const run = () => ({ commits: fixture.commits, total_commits: 300, files: fixture.files });
+  const fd = (await checkAll(mk, run)).find((l) => l.name === "frontend-design");
+  assert.match(fd.error, /truncated/);
+  assert.equal(fd.to, undefined);
 });
 
 test("apply skips risky", () => {
