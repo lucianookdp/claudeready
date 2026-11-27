@@ -113,6 +113,7 @@ Rodado com `/claudeready:checkup` ou com um pedido como "tem algo errado com o C
 - se a atualização automática está ligada;
 - quanto cada skill custa por sessão;
 - conflitos conhecidos ativos.
+- **compatibilidade com o que a pessoa já tinha** (pedido do autor): lista os plugins e skills instalados fora do pack (incluindo `~/.claude/skills`), aponta conflitos conhecidos com o núcleo a partir de uma lista mantida no projeto (`known-conflicts.md`: caveman × ponytail, gstack × superpowers, claude-mem × memória nativa), marca como "possível conflito" outros plugins que injetam instruções no início da sessão (hook `SessionStart`), mostra o custo fixo total (pack + o que já existia) e oferece desligar o que conflita.
 
 A mesma skill atende pedidos de gerenciamento do pack, sempre fazendo pela pessoa (com o ok dela) em vez de ensinar o comando: mostrar o que está instalado, atualizar agora, ligar ou desligar uma skill do núcleo, reinstalar uma que quebrou, remover uma duplicata. Gerenciar skills de fora do pack fica para a v2 (prateleira).
 

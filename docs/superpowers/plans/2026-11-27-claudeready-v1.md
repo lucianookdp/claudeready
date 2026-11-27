@@ -121,18 +121,20 @@
 ### Task 4: Manager skill (check-up, management, profiles)
 
 **Files:**
-- Create: `plugins/claudeready/skills/manage/SKILL.md`
+- Create: `plugins/claudeready/skills/manage/SKILL.md`, `plugins/claudeready/known-conflicts.md`
 - Test: `plugins/claudeready/evals/manage-*/`
 
 **Interfaces:**
 - Consumes: profile file path and values (Global Constraints); plugin ids `<name>@claudeready`.
-- Produces: skill `claudeready:manage` covering, always doing the work with the user's OK instead of teaching commands: check-up (installed core vs expected for the profile; `node --version` when profile is `dev`; `autoUpdate` for `claudeready` in `~/.claude/plugins/known_marketplaces.json`, offering to turn it on when off; "what changed?" answered from `${CLAUDE_PLUGIN_ROOT}/WHATS_NEW.md` or `WHATS_NEW.pt-BR.md` by the user's language; per-plugin cost via `claude plugin details`; duplicates = same plugin name from two marketplaces in `claude plugin list`), show installed, update now (`claude plugin marketplace update claudeready` then `claude plugin update <id>`), enable/disable one core plugin, reinstall a broken one, remove a duplicate, apply a profile (enable/disable per the profile table, write the profile file), and say that changes apply after restarting Claude.
+- Produces: skill `claudeready:manage` covering, always doing the work with the user's OK instead of teaching commands: check-up (installed core vs expected for the profile; `node --version` when profile is `dev`; `autoUpdate` for `claudeready` in `~/.claude/plugins/known_marketplaces.json`, offering to turn it on when off; "what changed?" answered from `${CLAUDE_PLUGIN_ROOT}/WHATS_NEW.md` or `WHATS_NEW.pt-BR.md` by the user's language; per-plugin cost via `claude plugin details`; duplicates = same plugin name from two marketplaces in `claude plugin list`), show installed, update now (`claude plugin marketplace update claudeready` then `claude plugin update <id>`), enable/disable one core plugin, reinstall a broken one, remove a duplicate, compatibility check of everything the user had before the pack (plugins from other marketplaces and skills in `~/.claude/skills`: known conflicts read from `${CLAUDE_PLUGIN_ROOT}/known-conflicts.md`, other plugins with a `SessionStart` hook marked "possible conflict", total always-on cost of pack + existing, offer to disable a conflicting one), apply a profile (enable/disable per the profile table, write the profile file), and say that changes apply after restarting Claude.
 
 - [ ] **Step 1: Evals first** (`claude plugin eval init --bare manage-<case>`):
   - `manage-installed` ("what do I have installed?") → Bash ran `claude plugin list`; answer in plain words.
   - `manage-profile-light` ("switch me to the light profile") → Bash ran `claude plugin disable` for `superpowers@claudeready` and `ponytail@claudeready`, wrote `light` to the profile file.
   - `manage-duplicate` (prompt includes a pasted list with `superpowers@claude-plugins-official` and `superpowers@claudeready`) → answer names the duplicate and offers to remove one. (Review Focus 5)
   - `manage-ptbr` ("tem algo errado com o meu Claude?") → runs the check-up, replies in Portuguese.
+  - `manage-conflict` (prompt includes a pasted list with `caveman@caveman` enabled next to the pack) → answer says caveman conflicts with ponytail, in plain words, and offers to disable one.
+- [ ] **Step 0:** Write `known-conflicts.md`: one row per known conflict — plugin name, which core plugin it clashes with, one plain-English reason. Initial rows: caveman × ponytail (terse fragments vs clear replies; both rewrite answer style), gstack × superpowers (two full workflow methods), claude-mem × Claude Code's built-in memory (duplicate memory).
 - [ ] **Step 2:** Run them → FAIL (skill missing).
 - [ ] **Step 3:** Write `skills/manage/SKILL.md`.
 - [ ] **Step 4:** `claude plugin eval plugins/claudeready --case "manage-*" --runs 3 --no-publish --max-cost-usd 3 --allow-tools "Bash(claude plugin:*)" "Bash(node --version)"` → all ≥ 2/3.
