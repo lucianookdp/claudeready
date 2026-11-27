@@ -23,6 +23,7 @@ Not tested: project/local scope settings, disabling claudeready first then deps.
 Isolated run: a fresh `CLAUDE_CONFIG_DIR` from `mktemp -d` was exported before the first command, so the real `~/.claude` was never touched; it was removed at the end (last lines of the log). Verbatim output of the script below, except that each `claude plugin list` is cut before its "Built-in plugins:" block (four identical `cc-plugin-*@builtin` entries, always the same). Nothing else is trimmed. Core and the packs show "Read from" the repo folder (directory marketplace).
 
 ```
+$ export CLAUDE_CONFIG_DIR="$(mktemp -d)"; echo "CLAUDE_CONFIG_DIR=$CLAUDE_CONFIG_DIR"
 CLAUDE_CONFIG_DIR=/tmp/tmp.AIltXhJUYa
 
 $ claude plugin marketplace add C:/dev/claudeready
@@ -256,7 +257,7 @@ deleted
 ```
 
 ## Verdict
-- Switching works: install new, uninstall old, `prune -y` ends with exactly the target profile's set (light -> dev -> everyday -> light).
+- Switching works: install new, uninstall old, `prune -y` ends with exactly the target profile's set (light -> dev -> everyday, then light installed on top of everyday). The last step is the two-packs case: everyday and light were installed together, then everyday was uninstalled and pruned, leaving light alone.
 - `claudeready-core` is never removed: it stays a dependency of whichever pack is installed.
 - No orphans after prune. `uninstall` already prints which dependencies became unneeded. Shared plugins (humanizer, frontend-design) stay.
 - Two packs at once are allowed by the CLI with no warning (union of dependencies); the manage skill must detect and report it. After uninstalling one and pruning, the set is clean.
