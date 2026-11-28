@@ -73,7 +73,9 @@ jobs:
         run: |
           base=$(git rev-parse HEAD)
           gh label create risk --force --color B60205 --description "Upstream update that needs a human review"
-          # Entries arrive on fd 3, so git, node or gh reading stdin inside the loop cannot swallow the rest.
+          # A file first, so set -e stops on a jq failure; entries arrive on fd 3, so git, node or gh
+          # reading stdin inside the loop cannot swallow the rest.
+          jq -c 'select(.to and (.risks | length > 0) and (.error | not))' "$RUNNER_TEMP/updates.jsonl" > "$RUNNER_TEMP/risky.jsonl"
           while read -r line <&3; do
             name=$(jq -r .name <<<"$line"); to=$(jq -r .to <<<"$line")
             branch="upstream/${name}"
@@ -92,7 +94,7 @@ jobs:
             gh pr create --title "$title" --body-file "$RUNNER_TEMP/body.md" --label risk --head "$branch" \
               || gh pr edit "$branch" --title "$title" --body-file "$RUNNER_TEMP/body.md" --add-label risk
             git checkout -q "$base"
-          done 3< <(jq -c 'select(.to and (.risks | length > 0) and (.error | not))' "$RUNNER_TEMP/updates.jsonl")
+          done 3< "$RUNNER_TEMP/risky.jsonl"
 
       - name: Fail if any upstream could not be checked
         if: steps.check.outputs.code != '0'

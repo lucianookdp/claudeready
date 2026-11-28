@@ -66,6 +66,6 @@ test("upstream --apply regenerates credits from the bumped marketplace", async (
   const run = (o, r) => (r === "superpowers" ? { commits: [{ sha, commit: { message: "x" } }], files: [{ filename: "skills/a.md", status: "modified", patch: "+x" }] } : { commits: [], files: [] });
   let regenerated;
   const io = { out: () => {}, write: () => {}, append: () => {}, credits: (m) => (regenerated = m) };
-  assert.equal(await main(["--apply"], run, io), 0);
+  assert.equal(await main(["--apply"], run, io, undefined, () => "x\n"), 0);
   assert.equal(regenerated.plugins.find((p) => p.name === "superpowers").source.sha, sha);
 });

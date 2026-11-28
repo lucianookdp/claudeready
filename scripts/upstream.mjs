@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { writeCredits } from "./credits.mjs";
 import { fileURLToPath } from "node:url";
 import { readMarketplace, bumpEntry, filesInPath } from "./lib/marketplace.mjs";
-import { flagRisks } from "./lib/risks.mjs";
+import { flagRisks, needsContent } from "./lib/risks.mjs";
 import { whatsNewLine } from "./whats-new.mjs";
 
 const repoRoot = fileURLToPath(new URL("..", import.meta.url));
@@ -21,9 +21,14 @@ function ghCompare(owner, repo, sha, path) {
   return cmp;
 }
 
-// run(owner, repo, sha, path) -> compare payload; injectable for tests.
+// One file's raw text at an exact commit.
+const ghContent = (owner, repo, path, ref) =>
+  execFileSync("gh", ["api", "-H", "Accept: application/vnd.github.raw", `repos/${owner}/${repo}/contents/${path.split("/").map(encodeURIComponent).join("/")}?ref=${ref}`], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+
+// run(owner, repo, sha, path) -> compare payload; content(owner, repo, path, ref) -> file text; both injectable for tests.
+// A fake run without a content fake never reaches the network: its instruction files just come out risky.
 // Compare returns at most 250 commits per page; a longer gap is reported as an error rather than guessed.
-export async function checkAll(marketplace, run) {
+export async function checkAll(marketplace, run, content = run === ghCompare ? ghContent : undefined) {
   const lines = [];
   for (const e of marketplace.plugins.filter((p) => typeof p.source !== "string")) {
     const { url, sha, path } = e.source;
@@ -39,6 +44,15 @@ export async function checkAll(marketplace, run) {
       if ((cmp.files?.length ?? 0) >= 300) throw new Error("compare files truncated");
       if (filesInPath(cmp.files ?? [], path).length) {
         line.to = cmp.commits.at(-1).sha;
+        for (const f of filesInPath(cmp.files, path).filter(needsContent)) {
+          try {
+            if (!content) throw new Error("no content fetcher");
+            f.content = await content(owner, repo, f.filename, line.to);
+            if (f.status === "modified") f.oldContent = await content(owner, repo, f.filename, sha);
+          } catch (err) {
+            f.contentError = String(err.message ?? err).split("\n")[0];
+          }
+        }
         line.risks = flagRisks(cmp.files, path);
         const mine = path ? cmp.commits.filter((c) => (cmp.pathCommits ?? []).includes(c.sha)) : cmp.commits;
         line.commits = mine.map((c) => c.commit.message.split("\n")[0]);
@@ -55,10 +69,10 @@ export const applyUpdates = (marketplace, lines) =>
   lines.filter((l) => l.to && !l.risks.length && !l.error).reduce((m, l) => bumpEntry(m, l.name, l.to), marketplace);
 
 // root: the repo to read and write (a temp copy in tests).
-export async function main(args, run = ghCompare, io = { out: (s) => console.log(s), write: writeFileSync, append: appendFileSync, credits: writeCredits }, root = repoRoot) {
+export async function main(args, run = ghCompare, io = { out: (s) => console.log(s), write: writeFileSync, append: appendFileSync, credits: writeCredits }, root = repoRoot, content) {
   const marketplaceFile = join(root, ".claude-plugin/marketplace.json");
   const marketplace = readMarketplace(marketplaceFile);
-  const lines = await checkAll(marketplace, run);
+  const lines = await checkAll(marketplace, run, content);
   lines.forEach((l) => io.out(JSON.stringify(l)));
   if (args.includes("--apply") && !args.includes("--dry-run")) {
     const safe = lines.filter((l) => l.to && !l.risks.length && !l.error);

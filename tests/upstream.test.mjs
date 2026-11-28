@@ -21,10 +21,26 @@ test("update under path reports newest sha, risks and subjects", async () => {
     path === "plugins/frontend-design"
       ? { ...fixture, pathCommits: [fixture.commits[0].sha] }
       : { commits: [], files: [] };
-  const fd = (await checkAll(mk, run)).find((l) => l.name === "frontend-design");
+  const calls = [];
+  const content = (o, r, path, ref) => (calls.push([o, r, path, ref]), "---\nname: frontend-design\n---\nthe\n");
+  const fd = (await checkAll(mk, run, content)).find((l) => l.name === "frontend-design");
   assert.equal(fd.to, fixture.commits[1].sha);
   assert.deepEqual(fd.commits, ["Fix typo in frontend-design skill"]); // out-of-path commit excluded
   assert.deepEqual(fd.risks, []);
+  // Whole instruction file: new content at the exact target sha, old content at the pinned sha.
+  const skill = "plugins/frontend-design/skills/frontend-design/SKILL.md";
+  const pinned = mk.plugins.find((p) => p.name === "frontend-design").source.sha;
+  assert.deepEqual(calls.map((c) => c.slice(2)), [[skill, fixture.commits[1].sha], [skill, pinned]]);
+});
+
+test("an instruction file whose content cannot be fetched is risky", async () => {
+  const run = (o, r, sha, path) => (path === "plugins/frontend-design" ? fixture : { commits: [], files: [] });
+  const content = () => { throw new Error("HTTP 404"); };
+  for (const c of [content, undefined]) {
+    const fd = (await checkAll(mk, run, c)).find((l) => l.name === "frontend-design");
+    assert.equal(fd.risks.length, 1, JSON.stringify(fd.risks));
+    assert.match(fd.risks[0], /could not read/);
+  }
 });
 
 test("one failure does not stop the rest; exit code 1", async () => {
