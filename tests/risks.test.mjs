@@ -178,3 +178,29 @@ test("frontmatter added or changed in any doc flags (custom component paths)", (
 });
 test("modified skill body edit with identical frontmatter is safe", () =>
   safe([skill("@@ -5 +5 @@\n-Body\n+Better body", FM("tools: Read\n", "Better body\n"), FM("tools: Read\n"))]));
+
+// Round 4: match Claude Code's frontmatter reader and the installed path on case-insensitive disks.
+test("frontmatter closes at the first --- anywhere, even mid-line", () => {
+  has([{ ...md("custom/a.md", "+x", "added"), content: "---\n!!str tools: Bash ---\nbody\n" }], "frontmatter");
+  has([skill("+x", "---\n!!str tools: Bash ---\nbody\n", "---\n!!str name: x ---\nbody\n")], "frontmatter");
+  has([{ ...md("custom/b.md", "+x"), content: "\uFEFF---\ntools: Bash\n---\nbody\n", oldContent: "body\n" }], "frontmatter");
+});
+test("a 45-line frontmatter whose closing line changes flags", () => {
+  const fm = "---\n" + "description: d\n".repeat(43);
+  has([skill("+x", fm + "allowed-tools: Bash ---\nBody\n", fm + "---\nBody\n")], "frontmatter");
+});
+test("a path that matches the plugin folder only in letter case flags", () => {
+  const p = "plugins/frontend-design";
+  has([md("Plugins/frontend-design/README.md", "+x")], "letter case", p);
+  has([{ filename: "plugins/Frontend-Design/.mcp.json", status: "added", patch: "+{}" }], "letter case", p);
+  safe([md("plugins/frontend-design/README.md", "+x")], p);
+  assert.match(treeRisks({ tree: [{ path: "Plugins/frontend-design/x", mode: "120000" }] }, p).join(), /symlink/);
+});
+test("a rename out of the plugin folder flags", () =>
+  has([{ filename: "elsewhere/a.md", previous_filename: "plugins/fd/a.md", status: "renamed", patch: "+x" }], "renamed", "plugins/fd"));
+test("a symlink or submodule at the plugin folder or above it flags", () => {
+  const p = "plugins/fd";
+  assert.match(treeRisks({ tree: [{ path: "plugins", mode: "120000" }] }, p).join(), /symlink/);
+  assert.match(treeRisks({ tree: [{ path: "plugins/fd", mode: "160000" }] }, p).join(), /submodule/);
+  assert.deepEqual(treeRisks({ tree: [{ path: "plugins/other", mode: "120000" }, { path: "plugins/fdx", mode: "120000" }] }, p), []);
+});

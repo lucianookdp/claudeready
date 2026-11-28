@@ -17,6 +17,9 @@ export const bumpEntry = (marketplace, name, sha) => {
   return copy;
 };
 
-// Files inside `path` (a repo subfolder); no path means the whole repo.
+// True when `name` is inside folder `path`, ignoring letter case (case-insensitive disks install both).
+export const underPath = (name, path) => typeof name === "string" && name.toLowerCase().startsWith(path.replace(/\/?$/, "/").toLowerCase());
+
+// Files inside `path` (a repo subfolder), or renamed out of it; no path means the whole repo.
 export const filesInPath = (files, path) =>
-  path ? files.filter((f) => f.filename.startsWith(path.replace(/\/?$/, "/"))) : files;
+  path ? files.filter((f) => underPath(f.filename, path) || underPath(f.previous_filename, path)) : files;

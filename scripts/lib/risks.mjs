@@ -1,4 +1,4 @@
-import { filesInPath } from "./marketplace.mjs";
+import { filesInPath, underPath } from "./marketplace.mjs";
 
 const TEXT = /\.(md|txt)$/i;
 const IMAGE = /\.(png|jpe?g|gif|svg|webp)$/i;
@@ -15,12 +15,14 @@ const INSTRUCTION = (n) => /^skill\.md$/i.test(base(n)) || /(^|\/)(skills|agents
 // (new at the target sha, old at the pin).
 export const needsContent = (f) => TEXT.test(f.filename) && ["added", "modified"].includes(f.status);
 
-// Raw text from the opening --- line through the first later line that is --- after trimming; null if none.
+// Like Claude Code 2.1.332: one BOM stripped, opens with ---, closes at the first later --- anywhere (even
+// mid-line). Raw text through that closer (the whole file if none); null when the text does not open with ---.
 function frontmatter(text) {
-  const lines = text.split("\n");
-  if (lines[0].trim() !== "---") return null;
-  const end = lines.findIndex((l, i) => i > 0 && l.trim() === "---");
-  return end < 0 ? null : lines.slice(0, end + 1).join("\n");
+  const t = text.replace(/^﻿/, "");
+  const s = t.trimStart();
+  if (!s.startsWith("---")) return null;
+  const end = s.indexOf("---", 3);
+  return end < 0 ? t : t.slice(0, t.length - s.length + end + 3);
 }
 const first40 = (text) => text.split("\n").slice(0, 40).join("\n");
 
@@ -45,9 +47,11 @@ function wholeFile(f) {
 }
 
 // Allowlist: the one reason a changed file is not safe, or null. Only text docs and images can auto-apply.
-function reason(f) {
+function reason(f, path) {
   const n = f.filename;
   const s = f.status;
+  // filesInPath ignores case; only an exact match is the folder we reviewed (a rename out of it flags as renamed below).
+  if (path && underPath(n, path) && !n.startsWith(path.replace(/\/?$/, "/"))) return `path matches the plugin folder only in letter case: ${n}`;
   const lines = (f.patch ?? "").split("\n");
   // GitHub's patch field has no "+++ b/" header, so every "+" line is an added line.
   const added = lines.filter((l) => l.startsWith("+")).map((l) => l.slice(1));
@@ -75,12 +79,14 @@ function reason(f) {
 }
 
 // Returns reasons an upstream change must not be auto-applied; [] = safe.
-export const flagRisks = (files, path) => filesInPath(files, path).map(reason).filter(Boolean);
+export const flagRisks = (files, path) => filesInPath(files, path).map((f) => reason(f, path)).filter(Boolean);
 
 // The full file list at the target sha: a symlink can make a doc path load other content, a submodule hides files.
+// Entries inside the plugin folder count, and so do the folder itself and its parents (any letter case).
 export function treeRisks(tree, path) {
   if (!tree || tree.truncated || !Array.isArray(tree.tree)) return ["could not read the full file list at the new commit (truncated or failed)"];
-  return filesInPath(tree.tree.map((t) => ({ filename: t.path, mode: t.mode })), path)
-    .filter((t) => t.mode === "120000" || t.mode === "160000")
-    .map((t) => `${t.mode === "120000" ? "symlink" : "submodule"} in the plugin: ${t.filename}`);
+  const atOrAbove = (p) => !!path && underPath(path.replace(/\/?$/, "/"), p);
+  return tree.tree
+    .filter((t) => (!path || underPath(t.path, path) || atOrAbove(t.path)) && (t.mode === "120000" || t.mode === "160000"))
+    .map((t) => `${t.mode === "120000" ? "symlink" : "submodule"} in or above the plugin: ${t.path}`);
 }
