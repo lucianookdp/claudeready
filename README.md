@@ -27,9 +27,9 @@ It does not copy anyone's code. Each upstream plugin is installed straight from 
 ## What you get
 
 - **superpowers**, **ponytail**, **humanizer**, **context7**, **frontend-design**: the core, installed from their authors (credits below).
-- **ready-core** (this repo): a guide that picks the right helper and settles conflicts, a manager and check-up ("is something wrong?", duplicates, cost, auto-update, compatibility with what you already had, switching profiles), and a credits skill.
+- **ready-guide** (this repo): a guide that picks the right helper and settles conflicts, a manager and check-up ("is something wrong?", duplicates, cost, auto-update, compatibility with what you already had, switching profiles), and a credits skill.
 - **ready-rules** (this repo): a tiny session-start hook that prints the coexistence rules, so they apply in every conversation.
-- **ready-dev**, **ready-everyday**, **ready-light** (this repo): one small pack per profile. A pack has no content of its own; it just brings in `ready-core`, `ready-rules` and that profile's helpers.
+- **ready-dev**, **ready-everyday**, **ready-light** (this repo): one small pack per profile. A pack has no content of its own; it just brings in `ready-guide`, `ready-rules` and that profile's helpers.
 
 ## Install
 
@@ -63,9 +63,9 @@ Start Claude again. One thing is still off: auto-update is off by default for co
 
 | Profile | On | For |
 | --- | --- | --- |
-| `dev` | ready-core, superpowers, ponytail, humanizer, context7, frontend-design | people who program |
-| `everyday` | ready-core, superpowers, humanizer, frontend-design | planning, writing, simple web pages |
-| `light` | ready-core, humanizer, frontend-design, context7 | quick and cheap, fewer extras |
+| `dev` | ready-guide, superpowers, ponytail, humanizer, context7, frontend-design | people who program |
+| `everyday` | ready-guide, superpowers, humanizer, frontend-design | planning, writing, simple web pages |
+| `light` | ready-guide, humanizer, frontend-design, context7 | quick and cheap, fewer extras |
 
 Your profile is simply the pack you installed. To switch, ask Claude, for example "switch to the light profile". It tells you which helpers will be added or removed and, with your OK, installs the new pack, removes the old one and clears out the helpers the new profile does not use. Restart Claude afterward. Node.js is only needed for `dev`.
 
@@ -79,7 +79,7 @@ Ask "what changed?" to read the plain-language notes (`WHATS_NEW`).
 
 ## Compatibility
 
-The check-up lists what you installed before ClaudeReady, flags known clashes (see `plugins/ready-core/known-conflicts.md`) and other plugins that add instructions at session start, shows the total fixed cost, and offers to turn off whatever conflicts. Nothing is changed without your OK.
+The check-up lists what you installed before ClaudeReady, flags known clashes (see `plugins/ready-guide/known-conflicts.md`) and other plugins that add instructions at session start, shows the total fixed cost, and offers to turn off whatever conflicts. Nothing is changed without your OK.
 
 ## Credits
 

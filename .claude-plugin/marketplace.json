@@ -78,9 +78,9 @@
       "license": "Apache-2.0"
     },
     {
-      "name": "ready-core",
+      "name": "ready-guide",
       "description": "The ClaudeReady guide, manager, rules and credits, shared by every profile",
-      "source": "./plugins/ready-core"
+      "source": "./plugins/ready-guide"
     },
     {
       "name": "ready-rules",

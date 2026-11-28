@@ -10,9 +10,9 @@ const readPlugin = (name) =>
   JSON.parse(readFileSync(new URL(`../plugins/${name}/.claude-plugin/plugin.json`, import.meta.url), "utf8"));
 
 const PACKS = {
-  "ready-dev": ["context7", "frontend-design", "humanizer", "ponytail", "ready-core", "ready-rules", "superpowers"],
-  "ready-everyday": ["frontend-design", "humanizer", "ready-core", "ready-rules", "superpowers"],
-  "ready-light": ["context7", "frontend-design", "humanizer", "ready-core", "ready-rules"],
+  "ready-dev": ["context7", "frontend-design", "humanizer", "ponytail", "ready-guide", "ready-rules", "superpowers"],
+  "ready-everyday": ["frontend-design", "humanizer", "ready-guide", "ready-rules", "superpowers"],
+  "ready-light": ["context7", "frontend-design", "humanizer", "ready-guide", "ready-rules"],
 };
 
 test("every upstream entry is pinned", () => {
@@ -42,17 +42,17 @@ test("marketplace lists exactly our core, rules and three packs", () => {
   const own = m.plugins.filter((p) => typeof p.source === "string");
   assert.deepEqual(
     own.map((p) => [p.name, p.source]).sort(),
-    ["ready-core", "ready-rules", ...Object.keys(PACKS)].map((n) => [n, `./plugins/${n}`]).sort(),
+    ["ready-guide", "ready-rules", ...Object.keys(PACKS)].map((n) => [n, `./plugins/${n}`]).sort(),
   );
 });
 
 // No version: Claude Code then keys our plugins by commit sha, so every change reaches installed users.
 test("our plugins have no version", () => {
-  for (const name of ["ready-core", "ready-rules", ...Object.keys(PACKS)]) assert.equal(readPlugin(name).version, undefined, name);
+  for (const name of ["ready-guide", "ready-rules", ...Object.keys(PACKS)]) assert.equal(readPlugin(name).version, undefined, name);
 });
 
 test("core and rules have no dependencies", () => {
-  for (const name of ["ready-core", "ready-rules"]) {
+  for (const name of ["ready-guide", "ready-rules"]) {
     const p = readPlugin(name);
     assert.equal(p.name, name);
     assert.equal(p.dependencies, undefined, name);
@@ -62,7 +62,7 @@ test("core and rules have no dependencies", () => {
 // The Claude directory refuses hooks and scripts from non-verified publishers: core stays skills-only.
 test("core ships no hooks and no scripts (directory-ready)", () => {
   const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]);
-  const files = walk(fileURLToPath(new URL("../plugins/ready-core/", import.meta.url))).map((f) => f.replaceAll("\\", "/"));
+  const files = walk(fileURLToPath(new URL("../plugins/ready-guide/", import.meta.url))).map((f) => f.replaceAll("\\", "/"));
   assert.deepEqual(files.filter((f) => /\/hooks\/|\.(sh|js|mjs|cjs|py|ps1|cmd)$|\.mcp\.json$/.test(f)), []);
 });
 

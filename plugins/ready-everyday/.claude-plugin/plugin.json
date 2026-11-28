@@ -9,7 +9,7 @@
   "dependencies": [
     "frontend-design",
     "humanizer",
-    "ready-core",
+    "ready-guide",
     "ready-rules",
     "superpowers"
   ],

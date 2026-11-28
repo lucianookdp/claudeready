@@ -10,8 +10,8 @@ import { writeCredits, targets } from "../scripts/credits.mjs";
 import { changedFiles, unexpected } from "../scripts/guard-changes.mjs";
 
 const repo = fileURLToPath(new URL("..", import.meta.url));
-const WN = "plugins/ready-core/WHATS_NEW.md";
-const files = [".claude-plugin/marketplace.json", WN, "plugins/ready-core/WHATS_NEW.pt-BR.md", ...Object.keys(targets)];
+const WN = "plugins/ready-guide/WHATS_NEW.md";
+const files = [".claude-plugin/marketplace.json", WN, "plugins/ready-guide/WHATS_NEW.pt-BR.md", ...Object.keys(targets)];
 const git = (cwd, ...a) => execFileSync("git", a, { cwd, encoding: "utf8" });
 
 // The workflow in miniature: --apply on a temp copy, commit that output, then only WHATS_NEW may change.

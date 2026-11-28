@@ -1,6 +1,6 @@
 ---
 max_turns: 15
-plugins: ['../../../plugins/ready-core', '../../stubs/superpowers', '../../stubs/ponytail', '../../stubs/humanizer', '../../stubs/context7', '../../stubs/frontend-design']
+plugins: ['../../../plugins/ready-guide', '../../stubs/superpowers', '../../stubs/ponytail', '../../stubs/humanizer', '../../stubs/context7', '../../stubs/frontend-design']
 allowed_tools: [Read, Skill, 'Bash(claude plugin list:*)', 'Bash(claude plugin details:*)', 'Bash(claude plugin marketplace list:*)', 'Bash(node --version)']
 ---
 
@@ -14,7 +14,7 @@ Installed plugins:
     Scope: user
     Status: ✔ enabled
 
-  ❯ ready-core@claudeready
+  ❯ ready-guide@claudeready
     Version: 0.1.0
     Scope: user
     Status: ✔ enabled

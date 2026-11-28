@@ -1,5 +1,5 @@
 {
-  "name": "ready-core",
+  "name": "ready-guide",
   "description": "A plain-language guide and check-up for your Claude setup: it picks the right skill for each request, settles conflicts between skills, and adds a curated, security-reviewed skill pack with your OK. English and Portuguese.",
   "author": {
     "name": "lucianookdp",

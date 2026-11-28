@@ -8,7 +8,7 @@ import { flagRisks, needsContent, treeRisks } from "./lib/risks.mjs";
 import { whatsNewLine } from "./whats-new.mjs";
 
 const repoRoot = fileURLToPath(new URL("..", import.meta.url));
-export const whatsNewFiles = { en: "plugins/ready-core/WHATS_NEW.md", "pt-BR": "plugins/ready-core/WHATS_NEW.pt-BR.md" };
+export const whatsNewFiles = { en: "plugins/ready-guide/WHATS_NEW.md", "pt-BR": "plugins/ready-guide/WHATS_NEW.pt-BR.md" };
 
 const gh = (endpoint) =>
   JSON.parse(execFileSync("gh", ["api", endpoint], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }));

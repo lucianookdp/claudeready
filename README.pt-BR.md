@@ -29,9 +29,9 @@ Ele não copia o código de ninguém. Cada plugin de terceiros é instalado dire
 ## O que você recebe
 
 - **superpowers**, **ponytail**, **humanizer**, **context7**, **frontend-design**: o núcleo, instalado a partir dos autores (créditos abaixo).
-- **ready-core** (este repositório): um guia que escolhe o ajudante certo e resolve conflitos, um gerenciador com check-up ("tem algo errado?", duplicatas, custo, atualização automática, compatibilidade com o que você já tinha, troca de perfil) e uma skill de créditos.
+- **ready-guide** (este repositório): um guia que escolhe o ajudante certo e resolve conflitos, um gerenciador com check-up ("tem algo errado?", duplicatas, custo, atualização automática, compatibilidade com o que você já tinha, troca de perfil) e uma skill de créditos.
 - **ready-rules** (este repositório): um hook minúsculo de início de sessão que mostra as regras de convivência, para que valham em toda conversa.
-- **ready-dev**, **ready-everyday**, **ready-light** (este repositório): um pacote pequeno por perfil. O pacote não tem conteúdo próprio; ele só traz o `ready-core`, o `ready-rules` e os ajudantes daquele perfil.
+- **ready-dev**, **ready-everyday**, **ready-light** (este repositório): um pacote pequeno por perfil. O pacote não tem conteúdo próprio; ele só traz o `ready-guide`, o `ready-rules` e os ajudantes daquele perfil.
 
 ## Instalação
 
@@ -65,9 +65,9 @@ Abra o Claude de novo. Falta uma coisa: em catálogos da comunidade como este, a
 
 | Perfil | Ligados | Para quem |
 | --- | --- | --- |
-| `dev` | ready-core, superpowers, ponytail, humanizer, context7, frontend-design | quem programa |
-| `everyday` | ready-core, superpowers, humanizer, frontend-design | planejar, escrever, páginas simples |
-| `light` | ready-core, humanizer, frontend-design, context7 | rápido e barato, menos extras |
+| `dev` | ready-guide, superpowers, ponytail, humanizer, context7, frontend-design | quem programa |
+| `everyday` | ready-guide, superpowers, humanizer, frontend-design | planejar, escrever, páginas simples |
+| `light` | ready-guide, humanizer, frontend-design, context7 | rápido e barato, menos extras |
 
 O seu perfil é simplesmente o pacote que você instalou. Para trocar, peça ao Claude, por exemplo "muda para o perfil light". Ele diz quais ajudantes entram ou saem e, com o seu OK, instala o pacote novo, remove o antigo e tira os ajudantes que o novo perfil não usa. Depois, abra o Claude de novo. O Node.js só é necessário no `dev`.
 
@@ -81,7 +81,7 @@ Pergunte "o que mudou?" para ler as novidades em linguagem simples (`WHATS_NEW`)
 
 ## Compatibilidade
 
-O check-up lista o que você instalou antes do ClaudeReady, aponta conflitos conhecidos (veja `plugins/ready-core/known-conflicts.md`) e outros plugins que injetam instruções no início da sessão, mostra o custo fixo total e oferece desligar o que conflita. Nada muda sem o seu OK.
+O check-up lista o que você instalou antes do ClaudeReady, aponta conflitos conhecidos (veja `plugins/ready-guide/known-conflicts.md`) e outros plugins que injetam instruções no início da sessão, mostra o custo fixo total e oferece desligar o que conflita. Nada muda sem o seu OK.
 
 ## Créditos
 

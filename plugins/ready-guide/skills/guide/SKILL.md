@@ -39,9 +39,9 @@ The rules above win. If no rule covers the case, follow what the person asked fo
 
 ## Only the guide installed, no helpers yet
 
-If none of the helpers above is installed (for example, ClaudeReady came from the Claude directory), say so in one plain line and offer the profile that fits them; with their OK, `ready-core:manage` adds it.
+If none of the helpers above is installed (for example, ClaudeReady came from the Claude directory), say so in one plain line and offer the profile that fits them; with their OK, `ready-guide:manage` adds it.
 
 ## Managing and credits
 
-- "What do I have?", "is something wrong?", "update now", "turn X off", "switch to the light profile": invoke `ready-core:manage`. It does the work with their OK; do not teach commands.
-- "Who made these?", "licenses?": invoke `ready-core:credits`.
+- "What do I have?", "is something wrong?", "update now", "turn X off", "switch to the light profile": invoke `ready-guide:manage`. It does the work with their OK; do not teach commands.
+- "Who made these?", "licenses?": invoke `ready-guide:credits`.
