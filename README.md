@@ -1,8 +1,26 @@
 # ClaudeReady
 
+**Claude Code, ready in one command.** The best community skills, hand-picked, security-reviewed and set up to work together.
+
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-D97757.svg)](https://code.claude.com/docs/en/plugins)
+[![Português](https://img.shields.io/badge/lang-pt--BR-009c3b.svg)](README.pt-BR.md)
+
 [Leia em português (pt-BR)](README.pt-BR.md)
 
-Claude Code, ready to use. ClaudeReady installs a small, hand-picked core of community plugins plus its own guide and manager, keeps them current, and talks to you in plain language (in your language).
+```
+claude plugin install claudeready-dev --marketplace lucianookdp/claudeready
+```
+
+## Why ClaudeReady
+
+Finding good skills means digging through catalogs, installing them one by one, discovering that two of them fight each other, and hoping no update ships something nasty. ClaudeReady does that work for you:
+
+- **One command, whole setup.** Pick a profile (`dev`, `everyday` or `light`) and everything it needs comes with it.
+- **Reviewed updates.** Every upstream plugin is pinned to a reviewed commit. A weekly check applies safe changes and sends anything that adds hooks, scripts, MCP servers, permissions or new skills to a human first.
+- **They work together.** A small guide settles clashes (for example, superpowers' "brainstorm first" vs. ponytail's "smallest change") and picks the right helper for what you ask.
+- **Plain language, your language.** Ask "is something wrong?" or "switch me to the light profile" and Claude does it for you, with your OK. Works for people who never programmed.
+- **Credit where it's due.** No code is copied. Each plugin installs straight from its author, with its license and a link.
 
 It does not copy anyone's code. Each upstream plugin is installed straight from its author's repository, pinned to a reviewed commit, with its own license intact. ClaudeReady only picks, pins and credits them.
 

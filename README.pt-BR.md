@@ -1,8 +1,28 @@
 # ClaudeReady
 
+**O Claude Code pronto com um comando só.** As melhores skills da comunidade, escolhidas a dedo, revisadas por segurança e configuradas para funcionar juntas.
+
+[![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-green.svg)](LICENSE)
+[![Plugin do Claude Code](https://img.shields.io/badge/Claude%20Code-plugin-D97757.svg)](https://code.claude.com/docs/en/plugins)
+[![English](https://img.shields.io/badge/lang-en-blue.svg)](README.md)
+
 [Read in English](README.md)
 
-Claude Code pronto para usar. O ClaudeReady instala um núcleo pequeno de plugins da comunidade, escolhidos a dedo, mais um guia e um gerenciador próprios, mantém tudo atualizado e fala com você em linguagem simples (na sua língua).
+```
+claude plugin install claudeready-dev --marketplace lucianookdp/claudeready
+```
+
+## Por que o ClaudeReady
+
+Achar skills boas dá trabalho: procurar em catálogos, instalar uma por uma, descobrir que duas brigam entre si e torcer para nenhuma atualização trazer algo perigoso. O ClaudeReady faz isso por você:
+
+- **Um comando, tudo pronto.** Escolha um perfil (`dev`, `everyday` ou `light`) e vem tudo o que ele precisa.
+- **Atualizações revisadas.** Cada plugin fica travado numa versão revisada. Uma verificação semanal aplica o que é seguro e manda para revisão humana tudo o que adiciona hooks, scripts, servidores MCP, permissões ou skills novas.
+- **Funcionam juntas.** Um guia pequeno resolve conflitos (por exemplo, o "faça brainstorm antes" do superpowers contra o "a menor mudança possível" do ponytail) e escolhe o ajudante certo para o que você pede.
+- **Linguagem simples, na sua língua.** Pergunte "tem algo errado?" ou "muda para o perfil leve" e o Claude faz por você, com o seu OK. Serve para quem nunca programou.
+- **Crédito para quem fez.** Nenhum código é copiado. Cada plugin é instalado direto do autor, com a licença e o link.
+
+O ClaudeReady instala um núcleo pequeno de plugins da comunidade, escolhidos a dedo, mais um guia e um gerenciador próprios, mantém tudo atualizado e fala com você em linguagem simples (na sua língua).
 
 Ele não copia o código de ninguém. Cada plugin de terceiros é instalado direto do repositório do autor, fixado em um commit revisado, com a licença original intacta. O ClaudeReady só escolhe, fixa e dá o crédito.
 

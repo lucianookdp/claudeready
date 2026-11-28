@@ -1,10 +1,9 @@
 # Checks every upstream pin, commits safe bumps directly and opens one review PR per risky one.
-# Manual runs only for now: enable the schedule below only after a successful dry run on GitHub
-# (Actions > upstream > Run workflow).
+# Runs weekly (Monday 06:00 UTC) and on demand (Actions > upstream > Run workflow).
 name: upstream
 on:
-  # schedule:
-  #   - cron: "0 6 * * *"
+  schedule:
+    - cron: "0 6 * * 1"
   workflow_dispatch:
 
 permissions:
