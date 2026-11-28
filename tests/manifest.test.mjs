@@ -8,9 +8,9 @@ const readPlugin = (name) =>
   JSON.parse(readFileSync(new URL(`../plugins/${name}/.claude-plugin/plugin.json`, import.meta.url), "utf8"));
 
 const PACKS = {
-  "claudeready-dev": ["claudeready-core", "context7", "frontend-design", "humanizer", "ponytail", "superpowers"],
-  "claudeready-everyday": ["claudeready-core", "frontend-design", "humanizer", "superpowers"],
-  "claudeready-light": ["claudeready-core", "context7", "frontend-design", "humanizer"],
+  "ready-dev": ["context7", "frontend-design", "humanizer", "ponytail", "ready-core", "superpowers"],
+  "ready-everyday": ["frontend-design", "humanizer", "ready-core", "superpowers"],
+  "ready-light": ["context7", "frontend-design", "humanizer", "ready-core"],
 };
 
 test("every upstream entry is pinned", () => {
@@ -40,18 +40,18 @@ test("marketplace lists exactly our core and three packs", () => {
   const own = m.plugins.filter((p) => typeof p.source === "string");
   assert.deepEqual(
     own.map((p) => [p.name, p.source]).sort(),
-    ["claudeready-core", ...Object.keys(PACKS)].map((n) => [n, `./plugins/${n}`]).sort(),
+    ["ready-core", ...Object.keys(PACKS)].map((n) => [n, `./plugins/${n}`]).sort(),
   );
 });
 
 // No version: Claude Code then keys our plugins by commit sha, so every change reaches installed users.
 test("our four plugins have no version", () => {
-  for (const name of ["claudeready-core", ...Object.keys(PACKS)]) assert.equal(readPlugin(name).version, undefined, name);
+  for (const name of ["ready-core", ...Object.keys(PACKS)]) assert.equal(readPlugin(name).version, undefined, name);
 });
 
 test("core has no dependencies", () => {
-  const core = readPlugin("claudeready-core");
-  assert.equal(core.name, "claudeready-core");
+  const core = readPlugin("ready-core");
+  assert.equal(core.name, "ready-core");
   assert.equal(core.dependencies, undefined);
 });
 

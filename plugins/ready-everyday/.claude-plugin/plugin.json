@@ -1,12 +1,12 @@
 {
-  "name": "claudeready-everyday",
+  "name": "ready-everyday",
   "description": "ClaudeReady for everyday work that is not coding: planning, plain writing and good-looking pages",
   "author": {
     "name": "ClaudeReady"
   },
   "license": "MIT",
   "dependencies": [
-    "claudeready-core",
+    "ready-core",
     "superpowers",
     "humanizer",
     "frontend-design"

@@ -9,7 +9,7 @@
 [Read in English](README.md)
 
 ```
-claude plugin install claudeready-dev --marketplace lucianookdp/claudeready
+claude plugin install ready-dev --marketplace lucianookdp/claudeready
 ```
 
 ## Por que o ClaudeReady
@@ -29,8 +29,8 @@ Ele não copia o código de ninguém. Cada plugin de terceiros é instalado dire
 ## O que você recebe
 
 - **superpowers**, **ponytail**, **humanizer**, **context7**, **frontend-design**: o núcleo, instalado a partir dos autores (créditos abaixo).
-- **claudeready-core** (este repositório): um guia que escolhe o ajudante certo e resolve conflitos, um gerenciador com check-up ("tem algo errado?", duplicatas, custo, atualização automática, compatibilidade com o que você já tinha, troca de perfil) e uma skill de créditos.
-- **claudeready-dev**, **claudeready-everyday**, **claudeready-light** (este repositório): um pacote pequeno por perfil. O pacote não tem conteúdo próprio; ele só traz o `claudeready-core` e os ajudantes daquele perfil.
+- **ready-core** (este repositório): um guia que escolhe o ajudante certo e resolve conflitos, um gerenciador com check-up ("tem algo errado?", duplicatas, custo, atualização automática, compatibilidade com o que você já tinha, troca de perfil) e uma skill de créditos.
+- **ready-dev**, **ready-everyday**, **ready-light** (este repositório): um pacote pequeno por perfil. O pacote não tem conteúdo próprio; ele só traz o `ready-core` e os ajudantes daquele perfil.
 
 ## Instalação
 
@@ -39,24 +39,24 @@ Escolha o perfil que combina com o jeito que você usa o Claude e rode o comando
 - **Você programa** (`dev`):
 
   ```
-  claude plugin install claudeready-dev --marketplace lucianookdp/claudeready
+  claude plugin install ready-dev --marketplace lucianookdp/claudeready
   ```
 
 - **Você não programa** e quer ajuda para planejar, escrever e montar páginas simples (`everyday`):
 
   ```
-  claude plugin install claudeready-everyday --marketplace lucianookdp/claudeready
+  claude plugin install ready-everyday --marketplace lucianookdp/claudeready
   ```
 
 - **Você quer o Claude rápido e barato**, com menos extras (`light`):
 
   ```
-  claude plugin install claudeready-light --marketplace lucianookdp/claudeready
+  claude plugin install ready-light --marketplace lucianookdp/claudeready
   ```
 
 Ainda não tem o comando `claude`? Instale o Claude Code antes (`npm install -g @anthropic-ai/claude-code`), rode `claude` e entre na sua conta com `/login`.
 
-A partir de uma cópia local deste repositório: `claude plugin marketplace add <caminho-do-claudeready>` e depois `claude plugin install claudeready-<perfil>@claudeready`.
+A partir de uma cópia local deste repositório: `claude plugin marketplace add <caminho-do-claudeready>` e depois `claude plugin install ready-<perfil>@claudeready`.
 
 Abra o Claude de novo. Falta uma coisa: em catálogos da comunidade como este, a atualização automática vem desligada, então as versões novas revisadas só chegam até você depois de ligá-la. Pergunte ao Claude "tem algo errado?": o check-up percebe e oferece ligar para você.
 
@@ -64,9 +64,9 @@ Abra o Claude de novo. Falta uma coisa: em catálogos da comunidade como este, a
 
 | Perfil | Ligados | Para quem |
 | --- | --- | --- |
-| `dev` | claudeready-core, superpowers, ponytail, humanizer, context7, frontend-design | quem programa |
-| `everyday` | claudeready-core, superpowers, humanizer, frontend-design | planejar, escrever, páginas simples |
-| `light` | claudeready-core, humanizer, frontend-design, context7 | rápido e barato, menos extras |
+| `dev` | ready-core, superpowers, ponytail, humanizer, context7, frontend-design | quem programa |
+| `everyday` | ready-core, superpowers, humanizer, frontend-design | planejar, escrever, páginas simples |
+| `light` | ready-core, humanizer, frontend-design, context7 | rápido e barato, menos extras |
 
 O seu perfil é simplesmente o pacote que você instalou. Para trocar, peça ao Claude, por exemplo "muda para o perfil light". Ele diz quais ajudantes entram ou saem e, com o seu OK, instala o pacote novo, remove o antigo e tira os ajudantes que o novo perfil não usa. Depois, abra o Claude de novo. O Node.js só é necessário no `dev`.
 
@@ -80,7 +80,7 @@ Pergunte "o que mudou?" para ler as novidades em linguagem simples (`WHATS_NEW`)
 
 ## Compatibilidade
 
-O check-up lista o que você instalou antes do ClaudeReady, aponta conflitos conhecidos (veja `plugins/claudeready-core/known-conflicts.md`) e outros plugins que injetam instruções no início da sessão, mostra o custo fixo total e oferece desligar o que conflita. Nada muda sem o seu OK.
+O check-up lista o que você instalou antes do ClaudeReady, aponta conflitos conhecidos (veja `plugins/ready-core/known-conflicts.md`) e outros plugins que injetam instruções no início da sessão, mostra o custo fixo total e oferece desligar o que conflita. Nada muda sem o seu OK.
 
 ## Créditos
 

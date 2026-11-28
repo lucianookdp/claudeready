@@ -1,16 +1,16 @@
-# claudeready-light
+# ready-dev
 
-The ClaudeReady profile for a quick, low-cost setup with fewer extras. It keeps Claude fast: text that doesn't sound machine-made (humanizer), good-looking web pages (frontend-design) and current library docs (context7). Nothing runs at session start except ClaudeReady's short rules.
+The ClaudeReady profile for people who write code. It plans before building (superpowers), keeps changes small and readable (ponytail), writes text that doesn't sound machine-made (humanizer), looks up current library docs (context7) and gives web pages a deliberate design (frontend-design).
 
-It installs ClaudeReady's guide and manager plus: humanizer, frontend-design, context7. Each one comes straight from its author, pinned to a reviewed version, with its own license. Ask Claude "is something wrong?" for a check-up, or "switch to another profile" to change.
+It installs ClaudeReady's guide and manager plus: superpowers, ponytail, humanizer, context7, frontend-design. Each one comes straight from its author, pinned to a reviewed version, with its own license. Ask Claude "is something wrong?" for a check-up, or "switch to another profile" to change.
 
 Install:
 
 ```
-/plugin install claudeready-light --marketplace lucianookdp/claudeready
+/plugin install ready-dev --marketplace lucianookdp/claudeready
 ```
 
-From a terminal: `claude plugin install claudeready-light --marketplace lucianookdp/claudeready`. Details and credits: https://github.com/lucianookdp/claudeready
+From a terminal: `claude plugin install ready-dev --marketplace lucianookdp/claudeready`. Details and credits: https://github.com/lucianookdp/claudeready
 
 ## Try it
 

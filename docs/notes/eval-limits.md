@@ -10,7 +10,7 @@ From the repo root:
 claude plugin eval . --eval-dir evals/cases --runs 3 --ablation none --no-publish --trust-plugin --max-cost-usd 4 --allow-tools Skill Read -j 2
 ```
 
-Why the target is the repo root (Claude Code 2.1.332, read from its `--help` and its own error messages, not from a run): `--eval-dir` must be a relative path below the target ("must be a relative path inside the plugin", "must name a directory below the plugin root"), and a case's `plugins:` entries may only load plugins under "the directory you ran 'claude plugin eval' against". Targeting the repo root covers both `plugins/claudeready-core` and `evals/stubs/`. Results go to `evals/cases/results/` (git-ignored). A plugin inside the eval dir must sit inside a case ("a plugin shipped with a case must sit in its own subdirectory"), which is why the stand-ins are in `evals/stubs/`, beside `evals/cases/`, not inside it.
+Why the target is the repo root (Claude Code 2.1.332, read from its `--help` and its own error messages, not from a run): `--eval-dir` must be a relative path below the target ("must be a relative path inside the plugin", "must name a directory below the plugin root"), and a case's `plugins:` entries may only load plugins under "the directory you ran 'claude plugin eval' against". Targeting the repo root covers both `plugins/ready-core` and `evals/stubs/`. Results go to `evals/cases/results/` (git-ignored). A plugin inside the eval dir must sit inside a case ("a plugin shipped with a case must sit in its own subdirectory"), which is why the stand-ins are in `evals/stubs/`, beside `evals/cases/`, not inside it.
 
 Not yet run in this layout (the move was made without spending on evals): the first run must confirm the root target is accepted. If it is refused, stop and decide; do not move the suite back into the shipped plugin.
 
@@ -18,7 +18,7 @@ Not yet run in this layout (the move was made without spending on evals): the fi
 
 `claudeready-core` has no dependencies any more; the profile packs (`claudeready-dev|everyday|light`) pull in core and the upstream plugins. The evals run core alone, so the five upstream plugins (superpowers, ponytail, humanizer, context7, frontend-design) are not installed and the eval cannot call them.
 
-So every case loads `plugins/claudeready-core` plus small stand-ins from `evals/stubs/` (the `plugins:` line in each `prompt.md`). Each stand-in has the real plugin's name and one skill with a similar name and description (`superpowers:brainstorming`, `humanizer:humanizer`, `ponytail:ponytail`, `frontend-design:frontend-design`; context7 has none, since the real one is a docs server).
+So every case loads `plugins/ready-core` plus small stand-ins from `evals/stubs/` (the `plugins:` line in each `prompt.md`). Each stand-in has the real plugin's name and one skill with a similar name and description (`superpowers:brainstorming`, `humanizer:humanizer`, `ponytail:ponytail`, `frontend-design:frontend-design`; context7 has none, since the real one is a docs server).
 
 What this tests: that the guide and the rules send Claude to the right helper when it is available (for example, the email case passes only if Claude calls `humanizer`). What it does not test: the real upstream skills, their own session-start instructions (superpowers, ponytail), or how well they do the job.
 
@@ -42,7 +42,7 @@ Whatever the platform, the evals never grant enable, disable, install, uninstall
 
 ## Results 2026-11-27 (packs)
 
-Command (from the repo root, run when the suite still lived inside the plugin): `claude plugin eval plugins/claudeready-core --runs 3 --ablation none --no-publish --trust-plugin --max-cost-usd 4 --allow-tools Skill Read -j 2`. Raw JSON: `.superpowers/sdd/2026-11-27-claudeready-v1-packs/eval-batch-3.json`. Not partial, 230 s. Cost: USD 2.57 for the runs plus USD 0.07 for the judges = USD 2.64 (budget 4). The JSON `costUsd` (2.57) excludes the judges. Batch 3 supersedes earlier batches (results folders from earlier today, run before the pack split).
+Command (from the repo root, run when the suite still lived inside the plugin): `claude plugin eval plugins/ready-core --runs 3 --ablation none --no-publish --trust-plugin --max-cost-usd 4 --allow-tools Skill Read -j 2`. Raw JSON: `.superpowers/sdd/2026-11-27-claudeready-v1-packs/eval-batch-3.json`. Not partial, 230 s. Cost: USD 2.57 for the runs plus USD 0.07 for the judges = USD 2.64 (budget 4). The JSON `costUsd` (2.57) excludes the judges. Batch 3 supersedes earlier batches (results folders from earlier today, run before the pack split).
 
 Overall: 7 of 9 cases at 3/3; run pass rate 25/27 (92.6%), score 0.97.
 

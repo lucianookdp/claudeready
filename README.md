@@ -9,7 +9,7 @@
 [Leia em português (pt-BR)](README.pt-BR.md)
 
 ```
-claude plugin install claudeready-dev --marketplace lucianookdp/claudeready
+claude plugin install ready-dev --marketplace lucianookdp/claudeready
 ```
 
 ## Why ClaudeReady
@@ -27,8 +27,8 @@ It does not copy anyone's code. Each upstream plugin is installed straight from 
 ## What you get
 
 - **superpowers**, **ponytail**, **humanizer**, **context7**, **frontend-design**: the core, installed from their authors (credits below).
-- **claudeready-core** (this repo): a guide that picks the right helper and settles conflicts, a manager and check-up ("is something wrong?", duplicates, cost, auto-update, compatibility with what you already had, switching profiles), and a credits skill.
-- **claudeready-dev**, **claudeready-everyday**, **claudeready-light** (this repo): one small pack per profile. A pack has no content of its own; it just brings in `claudeready-core` and that profile's helpers.
+- **ready-core** (this repo): a guide that picks the right helper and settles conflicts, a manager and check-up ("is something wrong?", duplicates, cost, auto-update, compatibility with what you already had, switching profiles), and a credits skill.
+- **ready-dev**, **ready-everyday**, **ready-light** (this repo): one small pack per profile. A pack has no content of its own; it just brings in `ready-core` and that profile's helpers.
 
 ## Install
 
@@ -37,24 +37,24 @@ Pick the one profile that fits how you use Claude and run its command once in a 
 - **You write code** (`dev`):
 
   ```
-  claude plugin install claudeready-dev --marketplace lucianookdp/claudeready
+  claude plugin install ready-dev --marketplace lucianookdp/claudeready
   ```
 
 - **You don't write code**, and want help planning, writing and making simple web pages (`everyday`):
 
   ```
-  claude plugin install claudeready-everyday --marketplace lucianookdp/claudeready
+  claude plugin install ready-everyday --marketplace lucianookdp/claudeready
   ```
 
 - **You want Claude quick and cheap**, with fewer extras (`light`):
 
   ```
-  claude plugin install claudeready-light --marketplace lucianookdp/claudeready
+  claude plugin install ready-light --marketplace lucianookdp/claudeready
   ```
 
 No `claude` command yet? Install Claude Code first (`npm install -g @anthropic-ai/claude-code`), run `claude` and sign in with `/login`.
 
-From a local copy of this repository instead: `claude plugin marketplace add <path-to-claudeready>`, then `claude plugin install claudeready-<profile>@claudeready`.
+From a local copy of this repository instead: `claude plugin marketplace add <path-to-claudeready>`, then `claude plugin install ready-<profile>@claudeready`.
 
 Start Claude again. One thing is still off: auto-update is off by default for community catalogs like this one, so new reviewed versions do not reach you until it is on. Ask Claude "is something wrong?": the check-up sees it and offers to turn it on for you.
 
@@ -62,9 +62,9 @@ Start Claude again. One thing is still off: auto-update is off by default for co
 
 | Profile | On | For |
 | --- | --- | --- |
-| `dev` | claudeready-core, superpowers, ponytail, humanizer, context7, frontend-design | people who program |
-| `everyday` | claudeready-core, superpowers, humanizer, frontend-design | planning, writing, simple web pages |
-| `light` | claudeready-core, humanizer, frontend-design, context7 | quick and cheap, fewer extras |
+| `dev` | ready-core, superpowers, ponytail, humanizer, context7, frontend-design | people who program |
+| `everyday` | ready-core, superpowers, humanizer, frontend-design | planning, writing, simple web pages |
+| `light` | ready-core, humanizer, frontend-design, context7 | quick and cheap, fewer extras |
 
 Your profile is simply the pack you installed. To switch, ask Claude, for example "switch to the light profile". It tells you which helpers will be added or removed and, with your OK, installs the new pack, removes the old one and clears out the helpers the new profile does not use. Restart Claude afterward. Node.js is only needed for `dev`.
 
@@ -78,7 +78,7 @@ Ask "what changed?" to read the plain-language notes (`WHATS_NEW`).
 
 ## Compatibility
 
-The check-up lists what you installed before ClaudeReady, flags known clashes (see `plugins/claudeready-core/known-conflicts.md`) and other plugins that add instructions at session start, shows the total fixed cost, and offers to turn off whatever conflicts. Nothing is changed without your OK.
+The check-up lists what you installed before ClaudeReady, flags known clashes (see `plugins/ready-core/known-conflicts.md`) and other plugins that add instructions at session start, shows the total fixed cost, and offers to turn off whatever conflicts. Nothing is changed without your OK.
 
 ## Credits
 

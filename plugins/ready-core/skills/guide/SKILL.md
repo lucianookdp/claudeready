@@ -1,5 +1,5 @@
 ---
-name: claudeready
+name: guide
 description: ClaudeReady guide. Use for vague requests ("help me with...", "what can you do?"), when unsure which skill or tool fits, or when skills give conflicting instructions.
 ---
 
@@ -27,5 +27,5 @@ The ClaudeReady rules injected at session start win. If no rule covers the case,
 
 ## Managing and credits
 
-- "What do I have?", "is something wrong?", "update now", "turn X off", "switch to the light profile": invoke `claudeready-core:manage`. It does the work with their OK; do not teach commands.
-- "Who made these?", "licenses?": invoke `claudeready-core:credits`.
+- "What do I have?", "is something wrong?", "update now", "turn X off", "switch to the light profile": invoke `ready-core:manage`. It does the work with their OK; do not teach commands.
+- "Who made these?", "licenses?": invoke `ready-core:credits`.

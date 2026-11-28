@@ -285,3 +285,5 @@ Four `claude -p --model sonnet` sessions in a temp git folder, with the REAL sup
 Verdict: the coexistence rules win over superpowers' "brainstorm first" injection on a small task, the humanizer route works, and the check-up works on a real setup. Total ≈ $0.61.
 
 Finding: context7's MCP server shows as "requires authentication" in Claude Code until the user authorizes it in `/mcp`; README/check-up should say this in plain words.
+
+> Renamed in v0.2.0: plugins are now `ready-core`, `ready-dev`, `ready-everyday`, `ready-light` (catalog and repo stay `claudeready`). Entries above dated before that use the old names.

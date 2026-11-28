@@ -78,24 +78,24 @@
       "license": "Apache-2.0"
     },
     {
-      "name": "claudeready-core",
+      "name": "ready-core",
       "description": "The ClaudeReady guide, manager, rules and credits, shared by every profile",
-      "source": "./plugins/claudeready-core"
+      "source": "./plugins/ready-core"
     },
     {
-      "name": "claudeready-dev",
+      "name": "ready-dev",
       "description": "ClaudeReady for people who write code: planning, testing, lean code, plain writing, library docs and web design",
-      "source": "./plugins/claudeready-dev"
+      "source": "./plugins/ready-dev"
     },
     {
-      "name": "claudeready-everyday",
+      "name": "ready-everyday",
       "description": "ClaudeReady for everyday work that is not coding: planning, plain writing and good-looking pages",
-      "source": "./plugins/claudeready-everyday"
+      "source": "./plugins/ready-everyday"
     },
     {
-      "name": "claudeready-light",
+      "name": "ready-light",
       "description": "ClaudeReady quick and cheap, with fewer extras: plain writing, good-looking pages and library docs",
-      "source": "./plugins/claudeready-light"
+      "source": "./plugins/ready-light"
     }
   ]
 }
