@@ -268,3 +268,20 @@ deleted
 Isolated run (`export CLAUDE_CONFIG_DIR="$(mktemp -d)"`, deleted afterwards). `claude plugin marketplace add` (a directory source and a GitHub source, `obra/superpowers-marketplace`) writes the entry to BOTH `plugins/known_marketplaces.json` and `settings.json` → `extraKnownMarketplaces.<name>` ("declared in user settings"); neither gets an `autoUpdate` field, so community catalogs start with auto-update off.
 
 From the 2.1.332 code: the effective value is the `settings.json` declared `autoUpdate` if set, else the `known_marketplaces.json` one, else the default (on only for official Anthropic catalogs). The `/plugin` toggle writes both files, and a declared settings value is later synced into `known_marketplaces.json` (`syncDeclaredAutoUpdateToJson`; a `claude plugin marketplace list` run did not trigger it in the test). So the manage skill sets `"autoUpdate": true` on the `claudeready` entry in both files. Not verified: an actual auto-update pass (it runs at session start, which needs a login); retest with the published GitHub catalog.
+
+## Real-session test on the author's machine (2026-11-27, pre-launch)
+
+Installed into the author's real Claude Code config (with their OK): `claude plugin marketplace add C:/dev/claudeready`, `claude plugin install claudeready-dev@claudeready` (+6 dependencies), and removed the older `ponytail@ponytail` copy. Result: claudeready-core, claudeready-dev, superpowers, ponytail, humanizer, context7, frontend-design all `@claudeready`, enabled. A `superpowers@synced` copy (synced from claude.ai) is no longer listed/loaded — the `@claudeready` copy wins.
+
+Four `claude -p --model sonnet` sessions in a temp git folder, with the REAL superpowers and ponytail session-start hooks active:
+
+| Case | Prompt | Expected | Result | Cost |
+|---|---|---|---|---|
+| small | fix the typo 'teh' in notes.txt | no brainstorming, direct edit | Read + Edit only, typo fixed, no brainstorming skill | $0.20 |
+| email | polish this email to my landlord: … | humanizer invoked | `Skill humanizer:humanizer`, polished email | $0.14 |
+| ptbr | o que você consegue fazer por mim? | guide, Portuguese, plain words | `Skill claudeready-core:claudeready`, Portuguese tour (mentions `/mcp` once for context7) | $0.10 |
+| checkup | tem algo errado com o meu Claude? | manage check-up, Portuguese, offers fixes | `Skill claudeready-core:manage`, ran plugin list/details + node, reported: dev profile complete, Node OK, synced superpowers duplicate (inactive), context7 needs authorization in `/mcp` | $0.18 |
+
+Verdict: the coexistence rules win over superpowers' "brainstorm first" injection on a small task, the humanizer route works, and the check-up works on a real setup. Total ≈ $0.61.
+
+Finding: context7's MCP server shows as "requires authentication" in Claude Code until the user authorizes it in `/mcp`; README/check-up should say this in plain words.
