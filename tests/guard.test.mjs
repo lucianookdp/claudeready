@@ -32,10 +32,10 @@ test("safe bump: apply output is committed first, then the guard allows only WHA
   const sha = "d".repeat(40);
   const run = (o, r) =>
     r === "superpowers"
-      ? { commits: [{ sha, commit: { message: "Clarify `brainstorming`" } }], files: [{ filename: "skills/a/SKILL.md", status: "modified", patch: "+text" }] }
+      ? { head: sha, commits: [{ sha, commit: { message: "Clarify `brainstorming`" } }], files: [{ filename: "skills/a/SKILL.md", status: "modified", patch: "+text" }] }
       : { commits: [], files: [] };
   const io = { out: () => {}, write: writeFileSync, append: appendFileSync, credits: writeCredits };
-  assert.equal(await main(["--apply"], run, io, root, () => "text\n"), 0);
+  assert.equal(await main(["--apply"], run, io, root, { content: () => "text\n", tree: () => ({ tree: [] }) }), 0);
 
   const raw = changedFiles(root).sort();
   assert.deepEqual(raw, [...files].sort(), "apply rewrites pins, credits and WHATS_NEW");

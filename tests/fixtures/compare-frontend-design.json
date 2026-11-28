@@ -1,4 +1,5 @@
 {
+  "head": "2222222222222222222222222222222222222222",
   "commits": [
     { "sha": "1111111111111111111111111111111111111111", "commit": { "message": "Fix typo in frontend-design skill\n\nLonger body." } },
     { "sha": "2222222222222222222222222222222222222222", "commit": { "message": "Add plugin hooks for linting" } }

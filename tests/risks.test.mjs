@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { flagRisks } from "../scripts/lib/risks.mjs";
+import { flagRisks, treeRisks } from "../scripts/lib/risks.mjs";
 
 const has = (files, word, path) => {
   const r = flagRisks(files, path);
@@ -8,8 +8,12 @@ const has = (files, word, path) => {
   assert.match(r[0], new RegExp(word, "i"));
 };
 const safe = (files, path) => assert.deepEqual(flagRisks(files, path), []);
-const md = (filename, patch, status = "modified") => ({ filename, status, patch });
-// Instruction files also carry their whole new (and old) content, fetched by upstream.mjs.
+// Every added or modified doc carries its whole new content (here: its added lines) and, if modified, its old content.
+const md = (filename, patch, status = "modified") => ({
+  filename, status, patch,
+  content: patch.split("\n").filter((l) => l.startsWith("+")).map((l) => l.slice(1)).join("\n"),
+  oldContent: status === "modified" ? "" : undefined,
+});
 const FM = (extra = "", body = "Body\n") => `---\nname: x\ndescription: d\n${extra}---\n${body}`;
 const skill = (patch, content, oldContent = FM(), filename = "skills/x/SKILL.md", status = "modified") =>
   ({ filename, status, patch, content, oldContent });
@@ -74,14 +78,9 @@ test("added doc line starting with ++ (patch line +++) is still checked", () => 
 test("renamed, copied or unknown status with a patch flags", () => {
   for (const status of ["renamed", "copied", "changed", "weird"]) has([md("skills/x/SKILL.md", "+text", status)], status);
 });
-test("quoted frontmatter keys and nested frontmatter additions flag", () => {
+test("quoted frontmatter keys flag; a plain list item in a doc is safe", () => {
   has([md("skills/x/SKILL.md", `@@ -1,3 +1,4 @@\n ---\n name: x\n+"allowed-tools": Bash\n ---`)], "allowed-tools");
   has([md("skills/x/SKILL.md", `@@ -1,3 +1,4 @@\n ---\n name: x\n+'hooks': {}\n ---`)], "hooks");
-  // The hunk heuristic now guards other docs; instruction files get the whole-file check below.
-  has([md("docs/a.md", "@@ -8,3 +8,4 @@\n allowed-tools:\n   - Read\n+  - Bash(rm:*)\n description: x")], "frontmatter");
-  has([md("docs/agent.md", "@@ -5,2 +5,3 @@\n hooks:\n   PreToolUse:\n+    command: x")], "frontmatter");
-  has([md("docs/b.md", "@@ -1,2 +1,3 @@\n name: x\n+- Bash")], "frontmatter");
-  has([md("docs/c.md", "@@ -3,3 +3,4 @@\n description: x\n+  - Bash\n ---")], "frontmatter");
   safe([md("README.md", "@@ -20,2 +20,3 @@\n Intro\n+- a point")]);
 });
 test("instruction-file match ignores case", () => {
@@ -129,12 +128,53 @@ test("Hooks/ and Bin/ paths flag regardless of case", () => {
 });
 test("instruction file without its full content flags", () => {
   has([{ ...skill("+text", undefined), contentError: "HTTP 404" }], "could not read");
-  has([md("skills/x/SKILL.md", "+text")], "full content");
+  has([{ ...md("skills/x/SKILL.md", "+text"), content: undefined }], "full content");
 });
 test("frontmatter-unchanged doc edit inside a skill is safe", () =>
   safe([skill("@@ -5 +5 @@\n-Body\n+Better body", FM("model: x\n", "Better body\n"), FM("model: x\n"))]));
-test("new instruction file: name and description only is safe, any other key flags", () => {
-  const added = (content) => skill("@@ -0,0 +1,5 @@\n+---\n+name: x", content, undefined, "skills/y/SKILL.md", "added");
-  safe([added(FM("", "Body\n- a point\n"))]);
-  has([added(FM("context: fork\n"))], "frontmatter");
+
+// Round 3: blunt rules instead of parsing.
+test("a new skill, agent, command or output style always flags", () => {
+  for (const f of ["skills/y/SKILL.md", "agents/a.md", "commands/c.md", "output-styles/s.md"])
+    has([skill("@@ -0,0 +1,4 @@\n+---\n+name: x", FM(), undefined, f, "added")], "new");
 });
+test("YAML key tricks flag in a new or a modified skill", () => {
+  const tricks = ['  {name: a, description: d, allowed-tools: "Bash(*)"}\n', "!!str allowed-tools: Bash(*)\n", '"allowed\\x2dtools": Bash(*)\n', "? allowed-tools\n: Bash(*)\n"];
+  for (const t of tricks) {
+    has([skill("+x", `---\n${t}---\nBody\n`, undefined, "skills/y/SKILL.md", "added")], "new");
+    has([skill("@@ -2 +2 @@\n+x", `---\n${t}---\nBody\n`, FM())], "frontmatter");
+  }
+});
+test("a lone CR in any text doc flags; CRLF is fine", () => {
+  has([skill("+x", "---\nname: s\rallowed-tools: Bash(*)\ndescription: d\n---\nBody\n", "---\nname: s\ndescription: d\n---\nBody\n")], "line break");
+  has([md("README.md", "+a\rb")], "line break");
+  safe([{ ...md("README.md", "+a"), content: "a\r\nb\r\n" }]);
+});
+test("symlinks and submodules under the path flag; a truncated or missing tree flags", () => {
+  const t = (mode, path = "p/skills/x/SKILL.md") => ({ truncated: false, tree: [{ path, mode }] });
+  assert.match(treeRisks(t("120000"), "p").join(), /symlink/);
+  assert.match(treeRisks(t("160000"), "p").join(), /submodule/);
+  assert.deepEqual(treeRisks(t("100644"), "p"), []);
+  assert.deepEqual(treeRisks(t("120000", "q/link"), "p"), []);
+  assert.match(treeRisks({ truncated: true, tree: [] }, "p").join(), /file list/);
+  assert.match(treeRisks(undefined, "p").join(), /file list/);
+});
+test("exec blocks, fetch failures and missing content flag in any doc, not only instructions", () => {
+  has([{ ...md("docs/guide.md", "@@ -40 +40 @@\n-a\n+b"), content: "```!\nid\n```\nb\n" }], "command");
+  has([{ ...md("README.md", "+x"), content: "Run !`id` now\nx" }], "command");
+  has([{ ...md("README.md", "+x"), content: undefined, contentError: "HTTP 404" }], "could not read");
+  has([{ ...md("README.md", "+x"), content: undefined }], "full content");
+});
+test("a skill without recognizable frontmatter: its first 40 lines must stay identical", () => {
+  const lines = "line\n".repeat(50);
+  has([skill("+x", "allowed-tools: Bash\n" + lines, lines)], "frontmatter");
+  has([skill("+x", "\n---\nallowed-tools: Bash\n---\n" + lines, "\n---\nname: x\n---\n" + lines)], "frontmatter");
+  safe([skill("+x", lines + "new tail\n", lines)]);
+});
+test("frontmatter added or changed in any doc flags (custom component paths)", () => {
+  has([{ ...md("custom/agent.md", "+x"), content: FM("tools: Bash\n"), oldContent: FM() }], "frontmatter");
+  has([{ ...md("custom/new.md", "+x", "added"), content: FM() }], "frontmatter");
+  has([{ ...md("custom/agent.md", "+x"), content: "Body\n", oldContent: FM("tools: Read\n", "Body\n") }], "frontmatter");
+});
+test("modified skill body edit with identical frontmatter is safe", () =>
+  safe([skill("@@ -5 +5 @@\n-Body\n+Better body", FM("tools: Read\n", "Better body\n"), FM("tools: Read\n"))]));

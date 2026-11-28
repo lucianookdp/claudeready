@@ -22,24 +22,50 @@ test("update under path reports newest sha, risks and subjects", async () => {
       ? { ...fixture, pathCommits: [fixture.commits[0].sha] }
       : { commits: [], files: [] };
   const calls = [];
-  const content = (o, r, path, ref) => (calls.push([o, r, path, ref]), "---\nname: frontend-design\n---\nthe\n");
-  const fd = (await checkAll(mk, run, content)).find((l) => l.name === "frontend-design");
-  assert.equal(fd.to, fixture.commits[1].sha);
+  const api = {
+    content: (o, r, path, ref) => (calls.push(["content", path, ref]), "---\nname: frontend-design\n---\nthe\n"),
+    tree: (o, r, ref) => (calls.push(["tree", ref]), { truncated: false, tree: [{ path: "plugins/frontend-design/README.md", mode: "100644" }] }),
+  };
+  const fd = (await checkAll(mk, run, api)).find((l) => l.name === "frontend-design");
+  assert.equal(fd.to, fixture.head);
   assert.deepEqual(fd.commits, ["Fix typo in frontend-design skill"]); // out-of-path commit excluded
   assert.deepEqual(fd.risks, []);
-  // Whole instruction file: new content at the exact target sha, old content at the pinned sha.
+  // Whole file: new content at the resolved head sha, old content at the pinned sha; one tree listing at the head.
   const skill = "plugins/frontend-design/skills/frontend-design/SKILL.md";
   const pinned = mk.plugins.find((p) => p.name === "frontend-design").source.sha;
-  assert.deepEqual(calls.map((c) => c.slice(2)), [[skill, fixture.commits[1].sha], [skill, pinned]]);
+  assert.deepEqual(calls, [["content", skill, fixture.head], ["content", skill, pinned], ["tree", fixture.head]]);
 });
 
-test("an instruction file whose content cannot be fetched is risky", async () => {
-  const run = (o, r, sha, path) => (path === "plugins/frontend-design" ? fixture : { commits: [], files: [] });
+const fdRun = (extra = {}) => (o, r, sha, path) => (path === "plugins/frontend-design" ? { ...fixture, ...extra } : { commits: [], files: [] });
+const okTree = () => ({ truncated: false, tree: [] });
+
+test("a doc whose content cannot be fetched is risky", async () => {
   const content = () => { throw new Error("HTTP 404"); };
-  for (const c of [content, undefined]) {
-    const fd = (await checkAll(mk, run, c)).find((l) => l.name === "frontend-design");
-    assert.equal(fd.risks.length, 1, JSON.stringify(fd.risks));
-    assert.match(fd.risks[0], /could not read/);
+  const fd = (await checkAll(mk, fdRun(), { content, tree: okTree })).find((l) => l.name === "frontend-design");
+  assert.equal(fd.risks.length, 1, JSON.stringify(fd.risks));
+  assert.match(fd.risks[0], /could not read/);
+});
+
+test("a fake runner without fetchers never reaches the network: content and file list are risky", async () => {
+  const fd = (await checkAll(mk, fdRun())).find((l) => l.name === "frontend-design");
+  assert.equal(fd.risks.length, 2, JSON.stringify(fd.risks));
+  assert.match(fd.risks.join(), /file list/);
+  assert.match(fd.risks.join(), /could not read/);
+});
+
+test("a symlink or submodule anywhere under the plugin path makes the update risky", async () => {
+  for (const mode of ["120000", "160000"]) {
+    const tree = () => ({ truncated: false, tree: [{ path: "plugins/frontend-design/skills/x/SKILL.md", mode }] });
+    const fd = (await checkAll(mk, fdRun(), { content: () => "the\n", tree })).find((l) => l.name === "frontend-design");
+    assert.match(fd.risks.join(), /symlink|submodule/, mode);
+  }
+});
+
+test("the compare must carry the resolved head sha and end at it", async () => {
+  for (const extra of [{ head: undefined }, { head: "f".repeat(40) }]) {
+    const fd = (await checkAll(mk, fdRun(extra), { content: () => "the\n", tree: okTree })).find((l) => l.name === "frontend-design");
+    assert.match(fd.error, /head/);
+    assert.equal(fd.to, undefined);
   }
 });
 

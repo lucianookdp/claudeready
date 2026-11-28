@@ -6,36 +6,40 @@ const CONFIG = /\.(json|ya?ml|toml)$/i;
 const NETWORK = /fetch\(|\bcurl\b|\bwget\b|child_process|spawn\(|exec\(/;
 const URL_RE = /https?:\/\//;
 const FRONTMATTER = /^\s*["']?(hooks|allowed-tools|mcpServers|model|tools|disallowedTools|permissionMode)["']?\s*:/;
-const NESTED = /^(\s*-(\s|$)|\s+["']?[\w-]+["']?\s*:)/; // a YAML list item or an indented key
-// A hunk that may sit in frontmatter: it starts at line 1, or shows a --- line or a dangerous key.
-const nearFrontmatter = (h) => /^@@ -\d+(,\d+)? \+1[ ,]/.test(h[0]) || h.some((l) => /^.---\s*$/.test(l) || FRONTMATTER.test(l.slice(1)));
-const hunks = (patch) => patch.split(/\n(?=@@ )/).map((h) => h.split("\n"));
 // Claude Code runs !`cmd` inline and ```! fenced blocks; ~~~! is caught too.
 const EXEC = ["```!", "~~~!", "!`"];
 const base = (f) => f.split("/").pop();
 const INSTRUCTION = (n) => /^skill\.md$/i.test(base(n)) || /(^|\/)(skills|agents|commands|output-styles)\//i.test(n);
 
-// Instruction docs are also judged on their whole content; upstream.mjs fetches it (new at the target sha, old at the pin).
-export const needsContent = (f) => INSTRUCTION(f.filename) && TEXT.test(f.filename) && ["added", "modified"].includes(f.status);
+// Every added or modified doc is also judged on its whole content; upstream.mjs fetches it
+// (new at the target sha, old at the pin).
+export const needsContent = (f) => TEXT.test(f.filename) && ["added", "modified"].includes(f.status);
 
-// Frontmatter lines from the first --- up to the first exact --- line (or the end), a superset of what any parser reads.
+// Raw text from the opening --- line through the first later line that is --- after trimming; null if none.
 function frontmatter(text) {
-  const lines = text.replace(/^﻿/, "").split(/\r?\n/);
-  const start = lines.findIndex((l) => l.trim() !== "");
-  if (lines[start]?.trim() !== "---") return null;
-  const end = lines.findIndex((l, i) => i > start && l === "---");
-  return lines.slice(start + 1, end < 0 ? undefined : end);
+  const lines = text.split("\n");
+  if (lines[0].trim() !== "---") return null;
+  const end = lines.findIndex((l, i) => i > 0 && l.trim() === "---");
+  return end < 0 ? null : lines.slice(0, end + 1).join("\n");
 }
-const onlyNameAndDescription = (fm) => fm.every((l) => !l.trim() || /^(name|description)\s*:/.test(l) || /^\s+\S/.test(l));
+const first40 = (text) => text.split("\n").slice(0, 40).join("\n");
+
+// Blunt by design: no YAML parsing, only byte-for-byte comparison.
+function frontmatterChanged(f) {
+  const old = f.oldContent ?? "";
+  const [a, b] = [frontmatter(old), frontmatter(f.content)];
+  // Instruction files without recognizable frontmatter on either side: the first 40 lines must match.
+  if (INSTRUCTION(f.filename) && (a === null || b === null)) return first40(old) !== first40(f.content);
+  return a !== b; // other docs: only when either side has frontmatter (a custom component path may load them)
+}
 
 function wholeFile(f) {
   const n = f.filename;
   if (f.contentError) return `could not read the full content of ${n}: ${f.contentError}`;
   if (typeof f.content !== "string" || (f.status === "modified" && typeof f.oldContent !== "string"))
-    return `no full content to check for instruction file ${n}`;
-  const fm = frontmatter(f.content);
-  const changed = f.status === "added" ? fm && !onlyNameAndDescription(fm) : JSON.stringify(fm) !== JSON.stringify(frontmatter(f.oldContent));
-  if (changed) return `changes the frontmatter (settings block) of ${n}`;
+    return `no full content to check for ${n}`;
+  if (/\r(?!\n)/.test(f.content)) return `lone CR line break (YAML reads it as a new line) in ${n}`;
+  if (frontmatterChanged(f)) return `changes the frontmatter (settings block) of ${n}`;
   if (EXEC.some((e) => f.content.includes(e))) return `contains a shell command (!\`...\`, \`\`\`! or ~~~!) in ${n}`;
   return null;
 }
@@ -59,11 +63,10 @@ function reason(f) {
   if (!TEXT.test(n)) return `not a doc file (script or unknown type) ${s}: ${n}`;
   if (!f.patch) return `no diff available for ${n} (${s})`;
   if (!["added", "modified", "removed"].includes(s)) return `file ${s}, so its old content was not checked: ${n}`;
+  if (s === "added" && INSTRUCTION(n)) return `new skill, agent, command or output style, needs human review: ${n}`;
   // Removing a key matters too: an agent that loses tools: inherits every tool.
   const key = [...added, ...removed].map((l) => l.match(FRONTMATTER)?.[1]).find(Boolean);
   if (key) return `adds or removes "${key}" setting in ${n}`;
-  if (!INSTRUCTION(n) && /\.md$/i.test(n) && hunks(f.patch).some((h) => nearFrontmatter(h) && h.some((l) => l.startsWith("+") && NESTED.test(l.slice(1)))))
-    return `adds a frontmatter list item or nested setting in ${n}`;
   // A context line counts: an edit inside an existing ```! block runs too.
   if (lines.some((l) => /^[+ ]/.test(l) && (l.includes("```!") || l.includes("~~~!")))) return `changes a shell command block (\`\`\`! or ~~~!) in ${n}`;
   if (added.some((l) => l.includes("!`"))) return `adds a shell command line (!\`...\`) in ${n}`;
@@ -73,3 +76,11 @@ function reason(f) {
 
 // Returns reasons an upstream change must not be auto-applied; [] = safe.
 export const flagRisks = (files, path) => filesInPath(files, path).map(reason).filter(Boolean);
+
+// The full file list at the target sha: a symlink can make a doc path load other content, a submodule hides files.
+export function treeRisks(tree, path) {
+  if (!tree || tree.truncated || !Array.isArray(tree.tree)) return ["could not read the full file list at the new commit (truncated or failed)"];
+  return filesInPath(tree.tree.map((t) => ({ filename: t.path, mode: t.mode })), path)
+    .filter((t) => t.mode === "120000" || t.mode === "160000")
+    .map((t) => `${t.mode === "120000" ? "symlink" : "submodule"} in the plugin: ${t.filename}`);
+}

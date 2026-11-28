@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { writeCredits } from "./credits.mjs";
 import { fileURLToPath } from "node:url";
 import { readMarketplace, bumpEntry, filesInPath } from "./lib/marketplace.mjs";
-import { flagRisks, needsContent } from "./lib/risks.mjs";
+import { flagRisks, needsContent, treeRisks } from "./lib/risks.mjs";
 import { whatsNewLine } from "./whats-new.mjs";
 
 const repoRoot = fileURLToPath(new URL("..", import.meta.url));
@@ -13,22 +13,29 @@ export const whatsNewFiles = { en: "plugins/claudeready-core/WHATS_NEW.md", "pt-
 const gh = (endpoint) =>
   JSON.parse(execFileSync("gh", ["api", endpoint], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }));
 
+// The head sha is resolved first, so the compare, the file contents and the tree all describe the same commit.
 function ghCompare(owner, repo, sha, path) {
-  const cmp = gh(`repos/${owner}/${repo}/compare/${sha}...HEAD?per_page=250`);
+  const head = gh(`repos/${owner}/${repo}/commits/HEAD`).sha;
+  const cmp = { ...gh(`repos/${owner}/${repo}/compare/${sha}...${head}?per_page=250`), head };
   // Commits touching the path, newest first, so subjects exclude other plugins' commits.
   if (path && cmp.commits.length)
-    cmp.pathCommits = gh(`repos/${owner}/${repo}/commits?sha=${cmp.commits.at(-1).sha}&path=${path}&per_page=100`).map((c) => c.sha);
+    cmp.pathCommits = gh(`repos/${owner}/${repo}/commits?sha=${head}&path=${path}&per_page=100`).map((c) => c.sha);
   return cmp;
 }
 
-// One file's raw text at an exact commit.
-const ghContent = (owner, repo, path, ref) =>
-  execFileSync("gh", ["api", "-H", "Accept: application/vnd.github.raw", `repos/${owner}/${repo}/contents/${path.split("/").map(encodeURIComponent).join("/")}?ref=${ref}`], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+const ghApi = {
+  // One file's raw text at an exact commit.
+  content: (owner, repo, path, ref) =>
+    execFileSync("gh", ["api", "-H", "Accept: application/vnd.github.raw", `repos/${owner}/${repo}/contents/${path.split("/").map(encodeURIComponent).join("/")}?ref=${ref}`], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }),
+  // The whole file list at an exact commit (modes show symlinks and submodules).
+  tree: (owner, repo, ref) => gh(`repos/${owner}/${repo}/git/trees/${ref}?recursive=1`),
+};
 
-// run(owner, repo, sha, path) -> compare payload; content(owner, repo, path, ref) -> file text; both injectable for tests.
-// A fake run without a content fake never reaches the network: its instruction files just come out risky.
+// run(owner, repo, sha, path) -> compare payload with .head; api.content(owner, repo, path, ref) -> file text;
+// api.tree(owner, repo, ref) -> git tree. All injectable for tests; a fake run without fakes for api never
+// reaches the network, its docs and file list just come out risky.
 // Compare returns at most 250 commits per page; a longer gap is reported as an error rather than guessed.
-export async function checkAll(marketplace, run, content = run === ghCompare ? ghContent : undefined) {
+export async function checkAll(marketplace, run, api = run === ghCompare ? ghApi : {}) {
   const lines = [];
   for (const e of marketplace.plugins.filter((p) => typeof p.source !== "string")) {
     const { url, sha, path } = e.source;
@@ -43,17 +50,24 @@ export async function checkAll(marketplace, run, content = run === ghCompare ? g
       // GitHub lists at most 300 changed files; a risk check on a partial list would be a guess.
       if ((cmp.files?.length ?? 0) >= 300) throw new Error("compare files truncated");
       if (filesInPath(cmp.files ?? [], path).length) {
-        line.to = cmp.commits.at(-1).sha;
+        if (!cmp.head) throw new Error("compare has no resolved head sha");
+        if (cmp.commits.at(-1)?.sha !== cmp.head) throw new Error(`compare does not end at the head sha ${cmp.head}`);
+        const to = cmp.head;
         for (const f of filesInPath(cmp.files, path).filter(needsContent)) {
           try {
-            if (!content) throw new Error("no content fetcher");
-            f.content = await content(owner, repo, f.filename, line.to);
-            if (f.status === "modified") f.oldContent = await content(owner, repo, f.filename, sha);
+            if (!api.content) throw new Error("no content fetcher");
+            f.content = await api.content(owner, repo, f.filename, to);
+            if (f.status === "modified") f.oldContent = await api.content(owner, repo, f.filename, sha);
           } catch (err) {
             f.contentError = String(err.message ?? err).split("\n")[0];
           }
         }
-        line.risks = flagRisks(cmp.files, path);
+        let tree = null;
+        try {
+          tree = api.tree ? await api.tree(owner, repo, to) : null;
+        } catch {} // treeRisks reports a missing tree as risky
+        line.to = to;
+        line.risks = [...treeRisks(tree, path), ...flagRisks(cmp.files, path)];
         const mine = path ? cmp.commits.filter((c) => (cmp.pathCommits ?? []).includes(c.sha)) : cmp.commits;
         line.commits = mine.map((c) => c.commit.message.split("\n")[0]);
       }
@@ -69,10 +83,10 @@ export const applyUpdates = (marketplace, lines) =>
   lines.filter((l) => l.to && !l.risks.length && !l.error).reduce((m, l) => bumpEntry(m, l.name, l.to), marketplace);
 
 // root: the repo to read and write (a temp copy in tests).
-export async function main(args, run = ghCompare, io = { out: (s) => console.log(s), write: writeFileSync, append: appendFileSync, credits: writeCredits }, root = repoRoot, content) {
+export async function main(args, run = ghCompare, io = { out: (s) => console.log(s), write: writeFileSync, append: appendFileSync, credits: writeCredits }, root = repoRoot, api) {
   const marketplaceFile = join(root, ".claude-plugin/marketplace.json");
   const marketplace = readMarketplace(marketplaceFile);
-  const lines = await checkAll(marketplace, run, content);
+  const lines = await checkAll(marketplace, run, api);
   lines.forEach((l) => io.out(JSON.stringify(l)));
   if (args.includes("--apply") && !args.includes("--dry-run")) {
     const safe = lines.filter((l) => l.to && !l.risks.length && !l.error);
