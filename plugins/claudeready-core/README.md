@@ -7,3 +7,9 @@ Install a profile, with dev, everyday or light in place of `<profile>`:
 ```
 claude plugin install claudeready-<profile> --marketplace lucianookdp/claudeready
 ```
+
+To install only the guide and manager, without any helpers:
+
+```
+/plugin install claudeready-core --marketplace lucianookdp/claudeready
+```

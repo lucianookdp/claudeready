@@ -1,3 +1,13 @@
 # claudeready-everyday
 
-ClaudeReady for everyday work that is not coding: planning, plain writing and good-looking pages. Installs ClaudeReady with: superpowers, humanizer, frontend-design.
+The ClaudeReady profile for everyday work that isn't coding. It helps you plan a project step by step before starting (superpowers), makes emails and posts sound like you wrote them (humanizer) and gives simple web pages a professional look (frontend-design). No Node.js needed.
+
+It installs ClaudeReady's guide and manager plus: superpowers, humanizer, frontend-design. Each one comes straight from its author, pinned to a reviewed version, with its own license. Ask Claude "is something wrong?" for a check-up, or "switch to another profile" to change.
+
+Install:
+
+```
+/plugin install claudeready-everyday --marketplace lucianookdp/claudeready
+```
+
+From a terminal: `claude plugin install claudeready-everyday --marketplace lucianookdp/claudeready`. Details and credits: https://github.com/lucianookdp/claudeready

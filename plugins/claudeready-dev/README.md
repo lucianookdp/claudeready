@@ -1,3 +1,13 @@
 # claudeready-dev
 
-ClaudeReady for people who write code: planning, testing, lean code, plain writing, library docs and web design. Installs ClaudeReady with: superpowers, ponytail, humanizer, context7, frontend-design.
+The ClaudeReady profile for people who write code. It plans before building (superpowers), keeps changes small and readable (ponytail), writes text that doesn't sound machine-made (humanizer), looks up current library docs (context7) and gives web pages a deliberate design (frontend-design).
+
+It installs ClaudeReady's guide and manager plus: superpowers, ponytail, humanizer, context7, frontend-design. Each one comes straight from its author, pinned to a reviewed version, with its own license. Ask Claude "is something wrong?" for a check-up, or "switch to another profile" to change.
+
+Install:
+
+```
+/plugin install claudeready-dev --marketplace lucianookdp/claudeready
+```
+
+From a terminal: `claude plugin install claudeready-dev --marketplace lucianookdp/claudeready`. Details and credits: https://github.com/lucianookdp/claudeready
