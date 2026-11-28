@@ -6,10 +6,11 @@
   },
   "license": "MIT",
   "dependencies": [
-    "ready-core",
-    "humanizer",
+    "context7",
     "frontend-design",
-    "context7"
+    "humanizer",
+    "ready-core",
+    "ready-rules"
   ],
   "homepage": "https://github.com/lucianookdp/claudeready"
 }

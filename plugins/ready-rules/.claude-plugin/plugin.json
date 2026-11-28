@@ -1,0 +1,9 @@
+{
+  "name": "ready-rules",
+  "description": "ClaudeReady's session-start rules that keep its helpers from clashing (installed by the profile packs)",
+  "author": {
+    "name": "ClaudeReady"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/lucianookdp/claudeready"
+}

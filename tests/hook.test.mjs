@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = fileURLToPath(new URL("../plugins/ready-core/", import.meta.url));
+const root = fileURLToPath(new URL("../plugins/ready-rules/", import.meta.url));
 
 function run() {
   const dir = mkdtempSync(join(tmpdir(), "cr-hook-"));

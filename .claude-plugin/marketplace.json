@@ -83,6 +83,10 @@
       "source": "./plugins/ready-core"
     },
     {
+      "name": "ready-rules",
+      "source": "./plugins/ready-rules"
+    },
+    {
       "name": "ready-dev",
       "description": "ClaudeReady for people who write code: planning, testing, lean code, plain writing, library docs and web design",
       "source": "./plugins/ready-dev"

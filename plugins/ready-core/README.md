@@ -26,4 +26,4 @@ Restart Claude after installing or switching profiles. If a helper seems missing
 
 ## What it runs
 
-A session-start hook prints ClaudeReady's short coexistence rules (a plain text file, no network). The manager runs read-only `claude plugin` commands for the check-up and asks before any change. Nothing is sent anywhere.
+Only skills: no hooks, scripts or servers. The guide carries ClaudeReady's coexistence rules. The manager runs read-only `claude plugin` commands for the check-up and asks before any change, including adding a profile's helpers. Nothing is sent anywhere.

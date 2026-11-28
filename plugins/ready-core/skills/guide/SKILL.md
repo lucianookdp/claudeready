@@ -17,13 +17,29 @@ Give a short tour: one line on what ClaudeReady is (Claude, ready to use, with a
 
 End with: they can always ask in their own words, and they never need to set anything up.
 
+## Rules
+
+These settle clashes between skills and override any skill's "always do X first". Apply a rule only if its skill is enabled. (Profile packs also print them at session start through `ready-rules`.)
+
+- Small, clear task: just do it, ponytail style. No brainstorming.
+- New project or feature with open decisions: superpowers:brainstorming first; once approved, code follows ponytail.
+- Tests: inside a superpowers plan, its TDD; otherwise ponytail's one small test.
+- Any draft meant for people (email, post, README): invoke the humanizer skill on it before replying.
+- Screen, page or UI component: frontend-design.
+- Code using an outside library: check context7 first.
+- Always reply in the user's language; in plain words, no jargon, if they are not technical.
+
 ## Vague requests
 
-Pick the helper the session-start rules point to and say in one plain line what you will do. If the request could mean very different things, ask one short question first.
+Pick the helper the rules point to and say in one plain line what you will do. If the request could mean very different things, ask one short question first.
 
 ## Conflicts between skills
 
-The ClaudeReady rules injected at session start win. If no rule covers the case, follow what the person asked for and take the smaller step.
+The rules above win. If no rule covers the case, follow what the person asked for and take the smaller step.
+
+## Only the guide installed, no helpers yet
+
+If none of the helpers above is installed (for example, ClaudeReady came from the Claude directory), say so in one plain line and offer the profile that fits them; with their OK, `ready-core:manage` adds it.
 
 ## Managing and credits
 

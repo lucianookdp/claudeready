@@ -28,7 +28,8 @@ It does not copy anyone's code. Each upstream plugin is installed straight from 
 
 - **superpowers**, **ponytail**, **humanizer**, **context7**, **frontend-design**: the core, installed from their authors (credits below).
 - **ready-core** (this repo): a guide that picks the right helper and settles conflicts, a manager and check-up ("is something wrong?", duplicates, cost, auto-update, compatibility with what you already had, switching profiles), and a credits skill.
-- **ready-dev**, **ready-everyday**, **ready-light** (this repo): one small pack per profile. A pack has no content of its own; it just brings in `ready-core` and that profile's helpers.
+- **ready-rules** (this repo): a tiny session-start hook that prints the coexistence rules, so they apply in every conversation.
+- **ready-dev**, **ready-everyday**, **ready-light** (this repo): one small pack per profile. A pack has no content of its own; it just brings in `ready-core`, `ready-rules` and that profile's helpers.
 
 ## Install
 

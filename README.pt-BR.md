@@ -30,7 +30,8 @@ Ele não copia o código de ninguém. Cada plugin de terceiros é instalado dire
 
 - **superpowers**, **ponytail**, **humanizer**, **context7**, **frontend-design**: o núcleo, instalado a partir dos autores (créditos abaixo).
 - **ready-core** (este repositório): um guia que escolhe o ajudante certo e resolve conflitos, um gerenciador com check-up ("tem algo errado?", duplicatas, custo, atualização automática, compatibilidade com o que você já tinha, troca de perfil) e uma skill de créditos.
-- **ready-dev**, **ready-everyday**, **ready-light** (este repositório): um pacote pequeno por perfil. O pacote não tem conteúdo próprio; ele só traz o `ready-core` e os ajudantes daquele perfil.
+- **ready-rules** (este repositório): um hook minúsculo de início de sessão que mostra as regras de convivência, para que valham em toda conversa.
+- **ready-dev**, **ready-everyday**, **ready-light** (este repositório): um pacote pequeno por perfil. O pacote não tem conteúdo próprio; ele só traz o `ready-core`, o `ready-rules` e os ajudantes daquele perfil.
 
 ## Instalação
 

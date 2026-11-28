@@ -6,12 +6,13 @@
   },
   "license": "MIT",
   "dependencies": [
-    "ready-core",
-    "superpowers",
-    "ponytail",
-    "humanizer",
     "context7",
-    "frontend-design"
+    "frontend-design",
+    "humanizer",
+    "ponytail",
+    "ready-core",
+    "ready-rules",
+    "superpowers"
   ],
   "homepage": "https://github.com/lucianookdp/claudeready"
 }
