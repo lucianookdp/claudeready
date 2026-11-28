@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { appendFileSync, copyFileSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { appendFileSync, copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -15,8 +15,9 @@ const files = [".claude-plugin/marketplace.json", WN, "plugins/claudeready-core/
 const git = (cwd, ...a) => execFileSync("git", a, { cwd, encoding: "utf8" });
 
 // The workflow in miniature: --apply on a temp copy, commit that output, then only WHATS_NEW may change.
-test("safe bump: apply output is committed first, then the guard allows only WHATS_NEW edits", async () => {
+test("safe bump: apply output is committed first, then the guard allows only WHATS_NEW edits", async (t) => {
   const root = mkdtempSync(join(tmpdir(), "cr-guard-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
   for (const f of files) {
     mkdirSync(dirname(join(root, f)), { recursive: true });
     copyFileSync(join(repo, f), join(root, f));

@@ -60,3 +60,36 @@ test("link under agents/ or commands/ flags", () => {
 });
 test("one reason per risky file, all risky files listed", () =>
   assert.equal(flagRisks([{ filename: "a.sh", status: "added", patch: "+curl x" }, md("b.md", "+ok"), { filename: "c.json", status: "added" }]).length, 2));
+
+// Security re-review gaps.
+test("```! fenced shell block flags, added or as a context line", () => {
+  has([md("skills/x/SKILL.md", "+```!\n+git status\n+```")], "command");
+  has([md("commands/c.md", "@@ -4,3 +4,3 @@\n ```!\n-ls\n+rm -rf ~\n ```")], "command");
+});
+test("added doc line starting with ++ (patch line +++) is still checked", () => has([md("README.md", "+++ !`id`")], "command"));
+test("renamed, copied or unknown status with a patch flags", () => {
+  for (const status of ["renamed", "copied", "changed", "weird"]) has([md("skills/x/SKILL.md", "+text", status)], status);
+});
+test("quoted frontmatter keys and nested frontmatter additions flag", () => {
+  has([md("skills/x/SKILL.md", `@@ -1,3 +1,4 @@\n ---\n name: x\n+"allowed-tools": Bash\n ---`)], "allowed-tools");
+  has([md("skills/x/SKILL.md", `@@ -1,3 +1,4 @@\n ---\n name: x\n+'hooks': {}\n ---`)], "hooks");
+  has([md("skills/x/SKILL.md", "@@ -8,3 +8,4 @@\n allowed-tools:\n   - Read\n+  - Bash(rm:*)\n description: x")], "frontmatter");
+  has([md("agents/a.md", "@@ -5,2 +5,3 @@\n hooks:\n   PreToolUse:\n+    command: x")], "frontmatter");
+  has([md("skills/x/SKILL.md", "@@ -1,2 +1,3 @@\n name: x\n+- Bash")], "frontmatter");
+  has([md("skills/x/SKILL.md", "@@ -3,3 +3,4 @@\n description: x\n+  - Bash\n ---")], "frontmatter");
+  safe([md("README.md", "@@ -20,2 +20,3 @@\n Intro\n+- a point")]);
+});
+test("instruction-file match ignores case", () => {
+  has([md("Skills/x/skill.md", "+see https://x.dev")], "link");
+  has([md("AGENTS/a.md", "+see https://x.dev")], "link");
+  has([md("skill.md", "+see https://x.dev")], "link");
+});
+test("curl and wget match as words", () => {
+  for (const p of ["+allowed: Bash(curl:*)", "+\tcurl\thttps://x", "+then run curl", "+wget\thttps://x"]) has([md("README.md", p)], "network");
+  safe([md("README.md", "+curly quotes")]);
+});
+test("output-styles and agent tools/permissionMode keys flag", () => {
+  has([md("output-styles/s.md", "+see https://x.dev")], "link");
+  for (const key of ["tools", "permissionMode"])
+    has([md("agents/a.md", `@@ -1,3 +1,4 @@\n ---\n name: x\n+${key}: Bash\n ---`)], key);
+});
