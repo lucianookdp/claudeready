@@ -1,10 +1,25 @@
 {
   "name": "ready-core",
-  "description": "The ClaudeReady guide, manager, rules and credits, shared by every profile",
+  "description": "A plain-language guide and check-up for your Claude setup: it picks the right skill for each request, settles conflicts between skills, and adds a curated, security-reviewed skill pack with your OK. English and Portuguese.",
   "author": {
     "name": "lucianookdp",
     "url": "https://github.com/lucianookdp"
   },
   "license": "MIT",
-  "homepage": "https://github.com/lucianookdp/claudeready"
+  "homepage": "https://github.com/lucianookdp/claudeready",
+  "displayName": "Ready Guide",
+  "keywords": [
+    "setup",
+    "guide",
+    "skills",
+    "plugins",
+    "check-up",
+    "beginners",
+    "productivity",
+    "portuguese"
+  ],
+  "repository": "https://github.com/lucianookdp/claudeready",
+  "documentationUrl": "https://github.com/lucianookdp/claudeready#readme",
+  "privacyPolicyUrl": "https://github.com/lucianookdp/claudeready/blob/main/PRIVACY.md",
+  "supportUrl": "https://github.com/lucianookdp/claudeready/issues"
 }
