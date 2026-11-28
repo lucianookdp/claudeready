@@ -1,46 +1,80 @@
 {
   "name": "claudeready",
   "description": "A curated core of Claude Code plugins, installed and kept current for you",
-  "owner": { "name": "ClaudeReady" },
+  "owner": {
+    "name": "ClaudeReady"
+  },
   "plugins": [
     {
       "name": "superpowers",
       "description": "Core skills library: planning, TDD, debugging and collaboration workflows",
-      "source": { "source": "url", "url": "https://github.com/obra/superpowers.git", "sha": "22f0b463e7a5e579904dd6211a520321035526f7" },
+      "source": {
+        "source": "url",
+        "url": "https://github.com/obra/superpowers.git",
+        "sha": "22f0b463e7a5e579904dd6211a520321035526f7"
+      },
       "homepage": "https://github.com/obra/superpowers",
-      "author": { "name": "Jesse Vincent" },
+      "author": {
+        "name": "Jesse Vincent"
+      },
       "license": "MIT"
     },
     {
       "name": "ponytail",
       "description": "Lazy senior dev mode: the smallest change that fully solves the task",
-      "source": { "source": "url", "url": "https://github.com/DietrichGebert/ponytail.git", "sha": "7801d061243d7b753bad0e0b3c057cd250b11755" },
+      "source": {
+        "source": "url",
+        "url": "https://github.com/DietrichGebert/ponytail.git",
+        "sha": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10"
+      },
       "homepage": "https://github.com/DietrichGebert/ponytail",
-      "author": { "name": "Dietrich Gebert" },
+      "author": {
+        "name": "Dietrich Gebert"
+      },
       "license": "MIT"
     },
     {
       "name": "humanizer",
       "description": "Removes signs of AI-generated writing from text",
-      "source": { "source": "url", "url": "https://github.com/blader/humanizer.git", "sha": "a32f24407364c74c812b43c15926d638bee1e072" },
+      "source": {
+        "source": "url",
+        "url": "https://github.com/blader/humanizer.git",
+        "sha": "a32f24407364c74c812b43c15926d638bee1e072"
+      },
       "homepage": "https://github.com/blader/humanizer",
-      "author": { "name": "blader" },
+      "author": {
+        "name": "blader"
+      },
       "license": "MIT"
     },
     {
       "name": "context7",
       "description": "Up-to-date library documentation lookup",
-      "source": { "source": "git-subdir", "url": "https://github.com/anthropics/claude-plugins-official.git", "path": "external_plugins/context7", "sha": "0fbfda5a91f4adc311daca25acc99132f40f0b6e" },
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/anthropics/claude-plugins-official.git",
+        "path": "external_plugins/context7",
+        "sha": "0fbfda5a91f4adc311daca25acc99132f40f0b6e"
+      },
       "homepage": "https://github.com/anthropics/claude-plugins-official/tree/main/external_plugins/context7",
-      "author": { "name": "Upstash" },
+      "author": {
+        "name": "Upstash"
+      },
       "license": "Apache-2.0"
     },
     {
       "name": "frontend-design",
       "description": "Distinctive, production-grade frontend interfaces",
-      "source": { "source": "git-subdir", "url": "https://github.com/anthropics/claude-plugins-official.git", "path": "plugins/frontend-design", "sha": "0fbfda5a91f4adc311daca25acc99132f40f0b6e" },
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/anthropics/claude-plugins-official.git",
+        "path": "plugins/frontend-design",
+        "sha": "0fbfda5a91f4adc311daca25acc99132f40f0b6e"
+      },
       "homepage": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/frontend-design",
-      "author": { "name": "Anthropic" },
+      "author": {
+        "name": "Anthropic"
+      },
       "license": "Apache-2.0"
     },
     {

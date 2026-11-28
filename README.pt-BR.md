@@ -90,7 +90,7 @@ Todo autor de terceiros mantém sua licença e seu crédito. Os links apontam pa
 | Plugin | Autor | Licença | Link | Versão fixada |
 | --- | --- | --- | --- | --- |
 | superpowers | Jesse Vincent | MIT | [fonte](https://github.com/obra/superpowers/tree/22f0b463e7a5e579904dd6211a520321035526f7) | `22f0b46` |
-| ponytail | Dietrich Gebert | MIT | [fonte](https://github.com/DietrichGebert/ponytail/tree/7801d061243d7b753bad0e0b3c057cd250b11755) | `7801d06` |
+| ponytail | Dietrich Gebert | MIT | [fonte](https://github.com/DietrichGebert/ponytail/tree/ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10) | `ebd8654` |
 | humanizer | blader | MIT | [fonte](https://github.com/blader/humanizer/tree/a32f24407364c74c812b43c15926d638bee1e072) | `a32f244` |
 | context7 | Upstash | Apache-2.0 | [fonte](https://github.com/anthropics/claude-plugins-official/tree/0fbfda5a91f4adc311daca25acc99132f40f0b6e/external_plugins/context7) | `0fbfda5` |
 | frontend-design | Anthropic | Apache-2.0 | [fonte](https://github.com/anthropics/claude-plugins-official/tree/0fbfda5a91f4adc311daca25acc99132f40f0b6e/plugins/frontend-design) | `0fbfda5` |
