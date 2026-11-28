@@ -14,37 +14,29 @@ It does not copy anyone's code. Each upstream plugin is installed straight from 
 
 ## Install
 
-Pick the one profile that fits how you use Claude. The Claude desktop app has no `/plugin` command, so install once from a terminal. Local form (use this now), with the path to this folder. First add the catalog:
-
-```
-claude plugin marketplace add <path-to-claudeready>
-```
-
-Then run one of these:
+Pick the one profile that fits how you use Claude and run its command once in a terminal (the Claude desktop app has no `/plugin` command):
 
 - **You write code** (`dev`):
 
   ```
-  claude plugin install claudeready-dev@claudeready
+  claude plugin install claudeready-dev --marketplace lucianookdp/claudeready
   ```
 
 - **You don't write code**, and want help planning, writing and making simple web pages (`everyday`):
 
   ```
-  claude plugin install claudeready-everyday@claudeready
+  claude plugin install claudeready-everyday --marketplace lucianookdp/claudeready
   ```
 
 - **You want Claude quick and cheap**, with fewer extras (`light`):
 
   ```
-  claude plugin install claudeready-light@claudeready
+  claude plugin install claudeready-light --marketplace lucianookdp/claudeready
   ```
 
-After publication on GitHub (not available yet), the form will be, with dev, everyday or light in place of `<profile>`:
+No `claude` command yet? Install Claude Code first (`npm install -g @anthropic-ai/claude-code`), run `claude` and sign in with `/login`.
 
-```
-claude plugin install claudeready-<profile> --marketplace <owner>/claudeready
-```
+From a local copy of this repository instead: `claude plugin marketplace add <path-to-claudeready>`, then `claude plugin install claudeready-<profile>@claudeready`.
 
 Start Claude again. One thing is still off: auto-update is off by default for community catalogs like this one, so new reviewed versions do not reach you until it is on. Ask Claude "is something wrong?": the check-up sees it and offers to turn it on for you.
 

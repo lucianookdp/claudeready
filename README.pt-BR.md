@@ -14,37 +14,29 @@ Ele não copia o código de ninguém. Cada plugin de terceiros é instalado dire
 
 ## Instalação
 
-Escolha o perfil que combina com o jeito que você usa o Claude. O app desktop do Claude não tem o comando `/plugin`, então a instalação é feita uma vez, em um terminal. Forma local (use esta agora), com o caminho desta pasta. Primeiro adicione o catálogo:
-
-```
-claude plugin marketplace add <caminho-do-claudeready>
-```
-
-Depois rode um destes:
+Escolha o perfil que combina com o jeito que você usa o Claude e rode o comando dele uma vez, em um terminal (o app desktop do Claude não tem o comando `/plugin`):
 
 - **Você programa** (`dev`):
 
   ```
-  claude plugin install claudeready-dev@claudeready
+  claude plugin install claudeready-dev --marketplace lucianookdp/claudeready
   ```
 
 - **Você não programa** e quer ajuda para planejar, escrever e montar páginas simples (`everyday`):
 
   ```
-  claude plugin install claudeready-everyday@claudeready
+  claude plugin install claudeready-everyday --marketplace lucianookdp/claudeready
   ```
 
 - **Você quer o Claude rápido e barato**, com menos extras (`light`):
 
   ```
-  claude plugin install claudeready-light@claudeready
+  claude plugin install claudeready-light --marketplace lucianookdp/claudeready
   ```
 
-Depois da publicação no GitHub (ainda não disponível), a forma será, com dev, everyday ou light no lugar de `<perfil>`:
+Ainda não tem o comando `claude`? Instale o Claude Code antes (`npm install -g @anthropic-ai/claude-code`), rode `claude` e entre na sua conta com `/login`.
 
-```
-claude plugin install claudeready-<perfil> --marketplace <owner>/claudeready
-```
+A partir de uma cópia local deste repositório: `claude plugin marketplace add <caminho-do-claudeready>` e depois `claude plugin install claudeready-<perfil>@claudeready`.
 
 Abra o Claude de novo. Falta uma coisa: em catálogos da comunidade como este, a atualização automática vem desligada, então as versões novas revisadas só chegam até você depois de ligá-la. Pergunte ao Claude "tem algo errado?": o check-up percebe e oferece ligar para você.
 
