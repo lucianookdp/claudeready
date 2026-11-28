@@ -2,7 +2,8 @@
   "name": "ready-dev",
   "description": "ClaudeReady for people who write code: planning, testing, lean code, plain writing, library docs and web design",
   "author": {
-    "name": "ClaudeReady"
+    "name": "lucianookdp",
+    "url": "https://github.com/lucianookdp"
   },
   "license": "MIT",
   "dependencies": [

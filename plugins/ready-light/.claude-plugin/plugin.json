@@ -2,7 +2,8 @@
   "name": "ready-light",
   "description": "ClaudeReady quick and cheap, with fewer extras: plain writing, good-looking pages and library docs",
   "author": {
-    "name": "ClaudeReady"
+    "name": "lucianookdp",
+    "url": "https://github.com/lucianookdp"
   },
   "license": "MIT",
   "dependencies": [

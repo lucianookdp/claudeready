@@ -2,7 +2,8 @@
   "name": "ready-core",
   "description": "The ClaudeReady guide, manager, rules and credits, shared by every profile",
   "author": {
-    "name": "ClaudeReady"
+    "name": "lucianookdp",
+    "url": "https://github.com/lucianookdp"
   },
   "license": "MIT",
   "homepage": "https://github.com/lucianookdp/claudeready"
