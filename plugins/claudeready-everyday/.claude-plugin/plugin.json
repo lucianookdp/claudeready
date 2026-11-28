@@ -1,7 +1,15 @@
 {
   "name": "claudeready-everyday",
   "description": "ClaudeReady for everyday work that is not coding: planning, plain writing and good-looking pages",
-  "author": { "name": "ClaudeReady" },
+  "author": {
+    "name": "ClaudeReady"
+  },
   "license": "MIT",
-  "dependencies": ["claudeready-core", "superpowers", "humanizer", "frontend-design"]
+  "dependencies": [
+    "claudeready-core",
+    "superpowers",
+    "humanizer",
+    "frontend-design"
+  ],
+  "homepage": "https://github.com/lucianookdp/claudeready"
 }

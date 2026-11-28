@@ -1,7 +1,17 @@
 {
   "name": "claudeready-dev",
   "description": "ClaudeReady for people who write code: planning, testing, lean code, plain writing, library docs and web design",
-  "author": { "name": "ClaudeReady" },
+  "author": {
+    "name": "ClaudeReady"
+  },
   "license": "MIT",
-  "dependencies": ["claudeready-core", "superpowers", "ponytail", "humanizer", "context7", "frontend-design"]
+  "dependencies": [
+    "claudeready-core",
+    "superpowers",
+    "ponytail",
+    "humanizer",
+    "context7",
+    "frontend-design"
+  ],
+  "homepage": "https://github.com/lucianookdp/claudeready"
 }

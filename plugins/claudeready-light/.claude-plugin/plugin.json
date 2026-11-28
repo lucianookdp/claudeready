@@ -1,7 +1,15 @@
 {
   "name": "claudeready-light",
   "description": "ClaudeReady quick and cheap, with fewer extras: plain writing, good-looking pages and library docs",
-  "author": { "name": "ClaudeReady" },
+  "author": {
+    "name": "ClaudeReady"
+  },
   "license": "MIT",
-  "dependencies": ["claudeready-core", "humanizer", "frontend-design", "context7"]
+  "dependencies": [
+    "claudeready-core",
+    "humanizer",
+    "frontend-design",
+    "context7"
+  ],
+  "homepage": "https://github.com/lucianookdp/claudeready"
 }
