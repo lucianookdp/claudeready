@@ -1,18 +1,8 @@
 # ready-guide (plugin)
 
-The ClaudeReady guide, manager/check-up, rules and credits, shared by every profile. You do not install it by hand: each profile pack (`ready-dev`, `ready-everyday`, `ready-light`) brings it in. See the repository `README.md` for install steps, profiles and credits.
+The ClaudeReady guide, check-up, coexistence rules and credits. It works on its own and never installs anything by itself.
 
-Install a profile, with dev, everyday or light in place of `<profile>`:
-
-```
-claude plugin install ready-<profile> --marketplace lucianookdp/claudeready
-```
-
-To install only the guide and manager, without any helpers:
-
-```
-/plugin install ready-guide --marketplace lucianookdp/claudeready
-```
+Profiles that add hand-picked helpers (dev, everyday, light) are optional; see the project page for what each one adds and how to get it: https://github.com/lucianookdp/claudeready
 
 ## Try it
 

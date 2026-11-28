@@ -39,7 +39,7 @@ The rules above win. If no rule covers the case, follow what the person asked fo
 
 ## Only the guide installed, no helpers yet
 
-If none of the helpers above is installed (for example, ClaudeReady came from the Claude directory), say so in one plain line and offer the profile that fits them; with their OK, `ready-guide:manage` adds it.
+If none of the helpers above is installed (for example, ClaudeReady came from the Claude directory), say so in one plain line, suggest the profile that fits them and point them to https://github.com/lucianookdp/claudeready to add it. Never install anything yourself.
 
 ## Managing and credits
 
